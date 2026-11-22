@@ -141,13 +141,19 @@ stops the run if a stock row has no sales row or a day is missing.
 
 ## 🏗️ For engineers
 
-Every table in the warehouse, the tables it is built from, and its row count after the Airflow run of 6 October 2026:
+The daily run in six steps:
 
-![Data flow, table by table](docs/data-flow.svg)
+![Data flow: input files, load, forecast, rules, alert, report](docs/data-flow.drawio.svg)
 
-The star schema Power BI builds on top of it:
+The same steps by tool: Python loads the CSV files into PostgreSQL, Airflow runs the steps, and the email, Power BI and the notebook read the results:
 
-![The star schema](docs/data-model.svg)
+![Architecture: CSV files, Python load, PostgreSQL tables and views, email, Power BI and notebook, run by Airflow](docs/architecture.drawio.svg)
+
+The star schema of the Power BI model:
+
+![Star schema: StockRule fact joined to Date, Store, Item and Status](docs/star-schema.drawio.svg)
+
+The three diagrams open and edit in [draw.io](https://app.diagrams.net).
 
 The daily DAG in Airflow's graph view, every task green in the scheduled run for 5 October 2026, run on 6 October 2026:
 
