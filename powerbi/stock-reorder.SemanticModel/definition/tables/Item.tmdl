@@ -1,0 +1,19 @@
+table Item
+	lineageTag: e7c4244a-dc6e-5d10-ab83-f95cab4dc8ae
+
+	column item
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 9dbc02b6-e6cf-51a4-8956-5e26bee1608a
+		summarizeBy: none
+		sourceColumn: item
+
+	partition Item = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("127.0.0.1:5447", "stock", [Query = "SELECT item FROM item"]),
+				    ChangedTypes = Table.TransformColumnTypes(Source, {{"item", Int64.Type}})
+				in
+				    ChangedTypes

@@ -5,90 +5,156 @@
   "displayOption": "FitToPage",
   "width": 1280,
   "height": 720,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'bg_pg01ReorderList.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "bg_pg01ReorderList.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#E6E9EC'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
   "visualInteractions": [
     {
-      "source": "v02SlicerDay",
-      "target": "v03SlicerStore",
+      "source": "v01SlicerDay",
+      "target": "v02SlicerStore",
       "type": "NoFilter"
     },
     {
-      "source": "v03SlicerStore",
-      "target": "v02SlicerDay",
+      "source": "v02SlicerStore",
+      "target": "v01SlicerDay",
       "type": "NoFilter"
     },
     {
-      "source": "v09TableReorderList",
-      "target": "v02SlicerDay",
+      "source": "v08TableReorderList",
+      "target": "v01SlicerDay",
       "type": "NoFilter"
     },
     {
-      "source": "v09TableReorderList",
-      "target": "v03SlicerStore",
+      "source": "v08TableReorderList",
+      "target": "v02SlicerStore",
       "type": "NoFilter"
     },
     {
-      "source": "v09TableReorderList",
-      "target": "v04CardItemsToReorder",
+      "source": "v08TableReorderList",
+      "target": "v03KpiShelves",
       "type": "NoFilter"
     },
     {
-      "source": "v09TableReorderList",
-      "target": "v05CardUnitsToOrder",
+      "source": "v08TableReorderList",
+      "target": "v04KpiUnits",
       "type": "NoFilter"
     },
     {
-      "source": "v09TableReorderList",
-      "target": "v06CardEmptyShelves",
+      "source": "v08TableReorderList",
+      "target": "v05KpiEmpty",
       "type": "NoFilter"
     },
     {
-      "source": "v09TableReorderList",
-      "target": "v07CardStockValue",
+      "source": "v08TableReorderList",
+      "target": "v06KpiFlagged",
       "type": "NoFilter"
     },
     {
-      "source": "v09TableReorderList",
-      "target": "v08CardSlowShare",
+      "source": "v08TableReorderList",
+      "target": "v07KpiSlow",
       "type": "NoFilter"
     },
     {
-      "source": "v09TableReorderList",
-      "target": "v10BarShelvesByStatus",
+      "source": "v08TableReorderList",
+      "target": "v09BarStatus",
       "type": "NoFilter"
     },
     {
-      "source": "v10BarShelvesByStatus",
-      "target": "v02SlicerDay",
+      "source": "v09BarStatus",
+      "target": "v01SlicerDay",
       "type": "NoFilter"
     },
     {
-      "source": "v10BarShelvesByStatus",
-      "target": "v03SlicerStore",
+      "source": "v09BarStatus",
+      "target": "v02SlicerStore",
       "type": "NoFilter"
     },
     {
-      "source": "v10BarShelvesByStatus",
-      "target": "v04CardItemsToReorder",
+      "source": "v09BarStatus",
+      "target": "v03KpiShelves",
       "type": "NoFilter"
     },
     {
-      "source": "v10BarShelvesByStatus",
-      "target": "v05CardUnitsToOrder",
+      "source": "v09BarStatus",
+      "target": "v04KpiUnits",
       "type": "NoFilter"
     },
     {
-      "source": "v10BarShelvesByStatus",
-      "target": "v06CardEmptyShelves",
+      "source": "v09BarStatus",
+      "target": "v05KpiEmpty",
       "type": "NoFilter"
     },
     {
-      "source": "v10BarShelvesByStatus",
-      "target": "v07CardStockValue",
+      "source": "v09BarStatus",
+      "target": "v06KpiFlagged",
       "type": "NoFilter"
     },
     {
-      "source": "v10BarShelvesByStatus",
-      "target": "v08CardSlowShare",
+      "source": "v09BarStatus",
+      "target": "v07KpiSlow",
       "type": "NoFilter"
     }
   ]

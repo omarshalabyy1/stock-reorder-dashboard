@@ -1,7 +1,8 @@
 # 2. The model
 
 A star: one fact table, `StockRule`, with four small tables around it that every slicer and axis
-uses. Open **Model view** (the third icon on the left).
+uses. It is written as TMDL in `stock-reorder.SemanticModel/definition/`; open **Model view** (the third
+icon on the left) to see it.
 
 ## Tables
 
@@ -12,13 +13,12 @@ uses. Open **Model view** (the third icon on the left).
 | `Store` | store | `store` | 10 | DAX table, below |
 | `Status` | status word | `status` | 5 | DAX table, below |
 | `Date` | day, 2013-01-01 to 2017-12-31 | `Date` | 1,826 | DAX table, below |
-| `_Measures` | holds the measures only | none | 1 (hidden) | Enter data (`03-measures.dax`) |
+| `_Measures` | holds the measures only | none | 1 (hidden column) | Power Query (empty table) |
 
-There are no calculated columns.
+There are no calculated columns on the fact table. Implicit measures are off (`discourageImplicitMeasures`): every number
+comes from a measure in `03-measures.dax`.
 
 ## The three DAX tables
-
-For each one: **Modeling > New table**, paste the code, press Enter.
 
 ```dax
 Date =
@@ -32,8 +32,9 @@ RETURN
     )
 ```
 
-Why: one row per day with no gaps, from the first to the last day in the data, so months group
-correctly and the Day slicer lists every day. `Month Number` (201301 to 201712) only sorts `Month`.
+Why: one row per day with no gaps, so months group correctly and the Day slicer lists every day.
+`Month Number` (201301 to 201712) sorts `Month`.
+It is marked as the date table (`dataCategory: Time`, `Date` is the key). Auto date/time is off.
 
 ```dax
 Store =
@@ -48,89 +49,58 @@ Status =
 DATATABLE (
     "status", STRING,
     "Status Order", INTEGER,
+    "Speed", STRING,
+    "Speed Order", INTEGER,
     {
-        { "Out of stock", 1 },
-        { "Reorder", 2 },
-        { "OK", 3 },
-        { "Overstock", 4 },
-        { "Dead", 5 }
+        { "Out of stock", 1, "Empty", 4 },
+        { "Reorder", 2, "Fast", 1 },
+        { "OK", 3, "Fast", 1 },
+        { "Overstock", 4, "Slow", 2 },
+        { "Dead", 5, "Dead", 3 }
     }
 )
 ```
 
-Why: the five words from `sql/03_rules.sql` in a fixed order, most urgent first, so every status
-chart lists them the same way. Dead never occurs in this data (no shelf with stock goes 28 days
-without a sale) but stays, so the charts keep the same five words and colours if it ever does.
-
-## Mark the date table
-
-Select the `Date` table, then **Table tools > Mark as date table**, pick the `Date` column, **Save**.
-
-Why: Power BI then treats `Date` as the calendar. Also turn off **File > Options and settings >
-Options > Current file > Data load > Auto date/time**, so Power BI adds no hidden date tables of its
-own.
+Why: the five words from `sql/03_rules.sql` in a fixed order, most urgent first. `Speed` groups them the way the
+owner thinks about cash: **Fast** (Reorder, OK), **Slow** (Overstock: more than 30 days of cover), **Dead**
+(stock with no sale in the forecast window). Dead never occurs in this data but stays, so the charts keep the same
+words and colours if it ever does. "Empty" shelves hold no stock value and are filtered out of the speed charts.
 
 ## Relationships
 
-Drag each "one" column onto its "many" column, then double-click the line and check the settings.
-
-| From (one) | To (many) | Cardinality | Cross-filter direction | Active | Why |
+| From (many) | To (one) | Cardinality | Cross-filter direction | Active | Why |
 |---|---|---|---|---|---|
-| `Date[Date]` | `StockRule[date]` | One to many | Single | Yes | The Day slicer, the date range and the month axes |
-| `Store[store]` | `StockRule[store]` | One to many | Single | Yes | The Store slicers |
-| `Item[item]` | `StockRule[item]` | One to many | Single | Yes | The Item slicer and the top-items chart |
-| `Status[status]` | `StockRule[status]` | One to many | Single | Yes | The status charts and the Slow Stock Value measure |
+| `StockRule[date]` | `Date[Date]` | Many to one | Single | Yes | The Day slicer, the date range and the month axes |
+| `StockRule[store]` | `Store[store]` | Many to one | Single | Yes | The Store slicers and the by-store charts |
+| `StockRule[item]` | `Item[item]` | Many to one | Single | Yes | The Item slicer and the top-items charts |
+| `StockRule[status]` | `Status[status]` | Many to one | Single | Yes | The status and speed charts and the Slow Stock Value measure |
 
-Power BI may create some of these on its own after Close & apply; delete any other relationship it
-made. Why single direction everywhere: filters flow from the small tables to the fact table, never
-back, so every number has one meaning.
+Why single direction everywhere: filters flow from the small tables to the fact table, never back, so every
+number has one meaning.
 
-## Hide columns
+## Hidden columns
 
-Right-click > **Hide in report view**, so slicers and axes always use the small tables:
+Slicers and axes always use the small tables, so the fact table's keys (`date`, `store`, `item`, `status`) and the
+raw amounts used by measures only (Daily Units Sold, Daily Units Received, Stock Value Amount, Daily Demand,
+Safety Stock Qty, Stockout Start, Flagged in Time Flag) are hidden, as are `Month Number`, `Status Order` and `Speed Order`.
+`On Hand`, `On Order`, `Days of Cover`, `Reorder Point Qty` and `Order Qty` stay visible: the reorder table shows them shelf by shelf.
 
-- `StockRule[date]`, `StockRule[store]`, `StockRule[item]`, `StockRule[status]`: use `Date`, `Store`,
-  `Item` and `Status` instead.
-- `StockRule[units_sold]`, `StockRule[units_received]`, `StockRule[stock_value]`,
-  `StockRule[daily_demand]`, `StockRule[safety_stock]`: used by measures only.
-- `Item[unit_cost]`: already inside `stock_value`.
-- `Date[Month Number]`, `Status[Status Order]`: used only for sorting.
-- The empty column of `_Measures` (after `03-measures.dax`).
-
-`StockRule[on_hand]`, `[on_order]`, `[days_of_cover]`, `[reorder_point]` and `[order_qty]` stay
-visible: the reorder list (page 1, visual 9) shows them shelf by shelf.
-
-## Sort by column
+## Sort by column and formats
 
 | Column | Sort by | Why |
 |---|---|---|
 | `Date[Month]` | `Date[Month Number]` | Months run Jan 2013 to Dec 2017, not alphabetically |
 | `Status[status]` | `Status[Status Order]` | Out of stock first, then Reorder, OK, Overstock, Dead |
+| `Status[Speed]` | `Status[Speed Order]` | Fast, Slow, Dead |
 
-Select the column, then **Column tools > Sort by column**.
-
-## Column formats and summarization
-
-Set in **Column tools** with the column selected.
-
-| Column | Format | Summarization | Why |
-|---|---|---|---|
-| `StockRule[on_hand]`, `[on_order]`, `[order_qty]` | Whole number, thousands separator on | Don't summarize | Units on one shelf; the reorder list shows each shelf's own value |
-| `StockRule[reorder_point]` | Decimal number, 0 decimal places, thousands separator on | Don't summarize | A unit count; the decimals are the rule's arithmetic |
-| `StockRule[days_of_cover]` | Decimal number, 1 decimal place | Don't summarize | "Days left", as in the morning email |
-| `Store[store]`, `Item[item]` | Whole number, thousands separator off | Don't summarize | Names, not amounts |
-| `Date[Date]` | Custom `d mmm yyyy` | - | Reads as 31 Dec 2017 in the slicers and checks |
-
-Every other number on the report comes from a measure, with its own format string.
+Whole numbers use `#,0`, `Days of Cover` `0.0`, the date `d mmm yyyy`; store and item are plain numbers. Every other
+number comes from a measure with its own format string.
 
 ## Display folders
 
-Set on each measure in `03-measures.dax` (**Properties pane > Display folder**), one folder per page:
-
 | Folder | Measures |
 |---|---|
-| 1 Reorder list | Selected Day, Items to Reorder, Units to Order, Out of Stock Items, Store Items, Stock Value |
+| 1 Reorder list | Selected Day (hidden), Items to Reorder, Units to Order, Out of Stock Items, Store Items, Stock Value |
 | 2 Stock vs reorder point | Units Sold, Empty Shelf Days, Stock On Hand, Reorder Point, Safety Stock, Stock When Flagged |
-| 3 Slow stock | Slow Stock Value, Slow Stock Share |
-
-Page 3 also uses Stock Value from folder 1, and page 1 shows Slow Stock Share from folder 3.
+| 3 Slow stock | Slow Stock Value, Slow Stock Share, Slow Stock Share Latest |
+| 4 Stock-outs | Stock-outs, Stock-outs Flagged in Time, Flagged in Time Text |

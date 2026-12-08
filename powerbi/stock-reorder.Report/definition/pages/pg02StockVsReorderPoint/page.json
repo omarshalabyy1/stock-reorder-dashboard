@@ -1,84 +1,160 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
   "name": "pg02StockVsReorderPoint",
-  "displayName": "Stock vs reorder point",
+  "displayName": "One shelf",
   "displayOption": "FitToPage",
   "width": 1280,
   "height": 720,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'bg_pg02StockVsReorderPoint.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "bg_pg02StockVsReorderPoint.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#E6E9EC'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
   "visualInteractions": [
     {
-      "source": "v02SlicerStore",
-      "target": "v03SlicerItem",
+      "source": "v01SlicerStore",
+      "target": "v02SlicerItem",
       "type": "NoFilter"
     },
     {
-      "source": "v02SlicerStore",
-      "target": "v04SlicerDays",
+      "source": "v01SlicerStore",
+      "target": "v03SlicerDays",
       "type": "NoFilter"
     },
     {
-      "source": "v03SlicerItem",
-      "target": "v02SlicerStore",
+      "source": "v02SlicerItem",
+      "target": "v01SlicerStore",
       "type": "NoFilter"
     },
     {
-      "source": "v03SlicerItem",
-      "target": "v04SlicerDays",
+      "source": "v02SlicerItem",
+      "target": "v03SlicerDays",
       "type": "NoFilter"
     },
     {
-      "source": "v04SlicerDays",
-      "target": "v02SlicerStore",
+      "source": "v03SlicerDays",
+      "target": "v01SlicerStore",
       "type": "NoFilter"
     },
     {
-      "source": "v04SlicerDays",
-      "target": "v03SlicerItem",
+      "source": "v03SlicerDays",
+      "target": "v02SlicerItem",
       "type": "NoFilter"
     },
     {
-      "source": "v07LineStockVsReorderPoint",
-      "target": "v02SlicerStore",
+      "source": "v08LineStockVsReorderPoint",
+      "target": "v01SlicerStore",
       "type": "NoFilter"
     },
     {
-      "source": "v07LineStockVsReorderPoint",
-      "target": "v03SlicerItem",
+      "source": "v08LineStockVsReorderPoint",
+      "target": "v02SlicerItem",
       "type": "NoFilter"
     },
     {
-      "source": "v07LineStockVsReorderPoint",
-      "target": "v04SlicerDays",
+      "source": "v08LineStockVsReorderPoint",
+      "target": "v03SlicerDays",
       "type": "NoFilter"
     },
     {
-      "source": "v07LineStockVsReorderPoint",
-      "target": "v05CardEmptyShelfDays",
+      "source": "v08LineStockVsReorderPoint",
+      "target": "v04KpiEmptyDays",
       "type": "NoFilter"
     },
     {
-      "source": "v07LineStockVsReorderPoint",
-      "target": "v06CardUnitsSold",
+      "source": "v08LineStockVsReorderPoint",
+      "target": "v05KpiUnits",
       "type": "NoFilter"
     },
     {
-      "source": "v07LineStockVsReorderPoint",
-      "target": "v08ColumnEmptyDaysByMonth",
+      "source": "v08LineStockVsReorderPoint",
+      "target": "v06KpiStockouts",
       "type": "NoFilter"
     },
     {
-      "source": "v08ColumnEmptyDaysByMonth",
-      "target": "v02SlicerStore",
+      "source": "v08LineStockVsReorderPoint",
+      "target": "v07KpiFlagged",
       "type": "NoFilter"
     },
     {
-      "source": "v08ColumnEmptyDaysByMonth",
-      "target": "v03SlicerItem",
+      "source": "v08LineStockVsReorderPoint",
+      "target": "v09ColEmptyByMonth",
       "type": "NoFilter"
     },
     {
-      "source": "v08ColumnEmptyDaysByMonth",
-      "target": "v04SlicerDays",
+      "source": "v09ColEmptyByMonth",
+      "target": "v01SlicerStore",
+      "type": "NoFilter"
+    },
+    {
+      "source": "v09ColEmptyByMonth",
+      "target": "v02SlicerItem",
+      "type": "NoFilter"
+    },
+    {
+      "source": "v09ColEmptyByMonth",
+      "target": "v03SlicerDays",
       "type": "NoFilter"
     }
   ]

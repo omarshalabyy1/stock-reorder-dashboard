@@ -1,0 +1,55 @@
+table Status
+	lineageTag: 30dd9764-4d51-5c6c-9620-3843a2b5924d
+
+	column status
+		type: calculatedTableColumn
+		dataType: string
+		isKey
+		lineageTag: 337a130e-2f8e-5e71-b665-b2c3b0d5586a
+		summarizeBy: none
+		sourceColumn: [status]
+		sortByColumn: 'Status Order'
+
+	column 'Status Order'
+		type: calculatedTableColumn
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dcc70144-f8db-56f0-9a7c-5192c74029ca
+		summarizeBy: none
+		sourceColumn: [Status Order]
+
+	/// Fast = Reorder or OK, Slow = more than 30 days of cover, Dead = stock with no sales in the forecast window.
+	column Speed
+		type: calculatedTableColumn
+		dataType: string
+		lineageTag: 1d519101-442c-5d5d-a8c4-7cbf674dde36
+		summarizeBy: none
+		sourceColumn: [Speed]
+		sortByColumn: 'Speed Order'
+
+	column 'Speed Order'
+		type: calculatedTableColumn
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ad0c0d75-e01c-5da3-8fa6-9e1720ec3374
+		summarizeBy: none
+		sourceColumn: [Speed Order]
+
+	partition Status = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "status", STRING,
+				    "Status Order", INTEGER,
+				    "Speed", STRING,
+				    "Speed Order", INTEGER,
+				    {
+				        { "Out of stock", 1, "Empty", 4 },
+				        { "Reorder", 2, "Fast", 1 },
+				        { "OK", 3, "Fast", 1 },
+				        { "Overstock", 4, "Slow", 2 },
+				        { "Dead", 5, "Dead", 3 }
+				    }
+				)

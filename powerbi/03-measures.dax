@@ -1,48 +1,52 @@
 // 3. Measures
 //
-// First create the measures table: Home > Enter data, name the table _Measures, keep the one
-// empty column, Load. Then for each measure below: select _Measures, Home > New measure, paste
-// the measure (from its name to the end of its expression), press Enter, and set the format
-// string (Measure tools > Format, or type it in the format box) and the display folder
-// (Properties pane > Display folder). Create them in the order of this file: a measure
-// can only use measures made before it. When all 14 measures exist, hide the empty column;
-// _Measures moves to the top of the field list.
+// All measures live in the _Measures table (already in stock-reorder.SemanticModel). This file is the
+// reference copy: what each returns, its format string and display folder, then the DAX as formatted by
+// DaxFormatter. Cards and charts use these measures only; the reorder table also shows five StockRule columns shelf by
+// shelf. There are no calculated columns; the DAX tables are in 02-model.md.
 //
-// Each measure's comment says what it returns, its format string and its display folder.
-// Cards and charts use these measures only. The reorder list table (page 1, visual 9) shows
-// five StockRule columns shelf by shelf (02-model.md, "Don't summarize"). There are no
-// calculated columns; the three DAX tables are in 02-model.md.
+// 14 measures are the project's original set; the last four (Slow Stock Share Latest, Stock-outs, Stock-outs Flagged in
+// Time, Flagged in Time Text) carry the stock-out backtest and the slow-stock headline on the first page.
 //
-// "The day" below is the day picked in the Day slicer (pages 1 and 3). With no day picked, or
-// on a month axis, it is the last day in view: the month-end on page 3's line chart.
+// "The day" below is the day picked in the Day slicer (pages 1 and 3). With no day picked, or on a month axis, it is the
+// last day in view: the month-end on a month chart.
 
 
-// ---------- Page 1: Reorder list (display folder: 1 Reorder list) ----------
+// ---------- Display folder: 1 Reorder list ----------
 
-// The day the page shows: the one picked in the Day slicer, else the last day in view.
-// Format: d mmm yyyy  Folder: 1 Reorder list
+// The day the page shows: the one picked in the Day slicer, else the last day in view (the month end on a month axis).
+// Format: d mmm yyyy  (hidden helper)  Folder: 1 Reorder list
 Selected Day =
-MAX ( 'Date'[Date] )
+    MAX ( 'Date'[Date] )
 
-// Shelves (store and item) on the reorder list that day: stock plus orders on the way at or
-// under the reorder point. Format: #,0  Folder: 1 Reorder list
+// Shelves (store and item) on the reorder list that day: stock plus orders on the way at or under the reorder point.
+// Format: #,0  Folder: 1 Reorder list
 Items to Reorder =
 VAR Day = [Selected Day]
 RETURN
-    CALCULATE ( COUNTROWS ( StockRule ), StockRule[order_qty] > 0, 'Date'[Date] = Day )
+    CALCULATE (
+        COUNTROWS ( StockRule ),
+        StockRule[Order Qty] > 0,
+        'Date'[Date] = Day
+    )
 
 // Units the reorder list says to order that day, all shelves together.
 // Format: #,0  Folder: 1 Reorder list
 Units to Order =
 VAR Day = [Selected Day]
 RETURN
-    CALCULATE ( SUM ( StockRule[order_qty] ), 'Date'[Date] = Day )
+    CALCULATE ( SUM ( StockRule[Order Qty] ), 'Date'[Date] = Day )
 
-// Shelves that closed empty that day. Format: #,0  Folder: 1 Reorder list
+// Shelves that closed empty that day.
+// Format: #,0  Folder: 1 Reorder list
 Out of Stock Items =
 VAR Day = [Selected Day]
 VAR EmptyShelves =
-    CALCULATE ( COUNTROWS ( StockRule ), StockRule[on_hand] = 0, 'Date'[Date] = Day )
+    CALCULATE (
+        COUNTROWS ( StockRule ),
+        StockRule[On Hand] = 0,
+        'Date'[Date] = Day
+    )
 RETURN
     COALESCE ( EmptyShelves, 0 )
 
@@ -53,60 +57,93 @@ VAR Day = [Selected Day]
 RETURN
     CALCULATE ( COUNTROWS ( StockRule ), 'Date'[Date] = Day )
 
-// Value of the stock on the shelves at closing that day, at cost. Also on page 3.
-// Format: #,0  Folder: 1 Reorder list
+// Value of the stock on the shelves at closing that day, at cost.
+// Format: $#,0  Folder: 1 Reorder list
 Stock Value =
 VAR Day = [Selected Day]
 RETURN
-    CALCULATE ( SUM ( StockRule[stock_value] ), 'Date'[Date] = Day )
+    CALCULATE ( SUM ( StockRule[Stock Value Amount] ), 'Date'[Date] = Day )
 
-// ---------- Page 2: Stock vs reorder point (display folder: 2 Stock vs reorder point) ----------
 
-// Units sold over the days in view. Format: #,0  Folder: 2 Stock vs reorder point
+// ---------- Display folder: 2 Stock vs reorder point ----------
+
+// Units sold over the days in view.
+// Format: #,0  Folder: 2 Stock vs reorder point
 Units Sold =
-SUM ( StockRule[units_sold] )
+    SUM ( StockRule[Daily Units Sold] )
 
-// Days a shelf closed empty, counted per store and item, over the days in view.
+// Days a shelf closed empty, counted per store and item, over the days in view. A stock-out that lasts three days counts three.
 // Format: #,0  Folder: 2 Stock vs reorder point
 Empty Shelf Days =
 VAR EmptyRows =
-    CALCULATE ( COUNTROWS ( StockRule ), StockRule[on_hand] = 0 )
+    CALCULATE ( COUNTROWS ( StockRule ), StockRule[On Hand] = 0 )
 RETURN
     COALESCE ( EmptyRows, 0 )
 
 // Stock on the shelf at closing; with one store and item picked, that shelf's line.
 // Format: #,0  Folder: 2 Stock vs reorder point
 Stock On Hand =
-SUM ( StockRule[on_hand] )
+    SUM ( StockRule[On Hand] )
 
 // The reorder point; with one store and item picked, that shelf's line.
 // Format: #,0  Folder: 2 Stock vs reorder point
 Reorder Point =
-SUM ( StockRule[reorder_point] )
+    SUM ( StockRule[Reorder Point Qty] )
 
 // The safety stock; with one store and item picked, that shelf's line.
 // Format: #,0  Folder: 2 Stock vs reorder point
 Safety Stock =
-SUM ( StockRule[safety_stock] )
+    SUM ( StockRule[Safety Stock Qty] )
 
-// Stock on the days the shelf was on the reorder list, blank on the others: the chart's alert
-// dots. Format: #,0  Folder: 2 Stock vs reorder point
+// Stock on the days the shelf was on the reorder list, blank on the others: the chart's alert dots.
+// Format: #,0  Folder: 2 Stock vs reorder point
 Stock When Flagged =
-CALCULATE ( [Stock On Hand], StockRule[order_qty] > 0 )
+    CALCULATE ( [Stock On Hand], StockRule[Order Qty] > 0 )
 
 
-// ---------- Page 3: Slow stock (display folder: 3 Slow stock) ----------
-// Page 3 also uses Stock Value from page 1; page 1 also shows Slow Stock Share.
+// ---------- Display folder: 3 Slow stock ----------
 
 // Stock value that day in slow stock: shelves with more than 30 days of cover.
-// Format: #,0  Folder: 3 Slow stock
+// Format: $#,0  Folder: 3 Slow stock
 Slow Stock Value =
-CALCULATE ( [Stock Value], Status[status] = "Overstock" )
+    CALCULATE ( [Stock Value], Status[status] = "Overstock" )
 
-// Share of the day's stock value sitting in slow stock. On a month axis it is the month-end
-// share. Also a card on page 1. Format: 0.0%  Folder: 3 Slow stock
+// Share of the day's stock value sitting in slow stock. On a month axis it is the month-end share.
+// Format: 0.0%  Folder: 3 Slow stock
 Slow Stock Share =
 VAR SlowValue = [Slow Stock Value]
-VAR AllValue = CALCULATE ( [Stock Value], REMOVEFILTERS ( Status ) )
+VAR AllValue =
+    CALCULATE ( [Stock Value], REMOVEFILTERS ( Status ) )
 RETURN
     DIVIDE ( SlowValue, AllValue )
+
+// Share of stock value in slow stock on the last day of the data, whatever day is picked.
+// Format: 0.0%  Folder: 3 Slow stock
+Slow Stock Share Latest =
+VAR LastDay =
+    CALCULATE ( MAX ( 'Date'[Date] ), REMOVEFILTERS ( 'Date' ) )
+RETURN
+    CALCULATE (
+        [Slow Stock Share],
+        REMOVEFILTERS ( 'Date' ),
+        'Date'[Date] = LastDay
+    )
+
+
+// ---------- Display folder: 4 Stock-outs ----------
+
+// Times a shelf ran out: the first empty closing after a day with stock. Counted over the days in view.
+// Format: #,0  Folder: 4 Stock-outs
+Stock-outs =
+    SUM ( StockRule[Stockout Start] )
+
+// Stock-outs that had a reorder flag 5 to 7 days before, early enough to order and receive the stock.
+// Format: #,0  Folder: 4 Stock-outs
+Stock-outs Flagged in Time =
+    SUM ( StockRule[Flagged in Time Flag] )
+
+// Headline text: stock-outs flagged in time, of all stock-outs.
+// Format: @  Folder: 4 Stock-outs
+Flagged in Time Text =
+FORMAT ( [Stock-outs Flagged in Time], "#,0" ) & " of "
+    & FORMAT ( [Stock-outs], "#,0" )

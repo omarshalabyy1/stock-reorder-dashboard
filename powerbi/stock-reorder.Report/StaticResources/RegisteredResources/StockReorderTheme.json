@@ -1,31 +1,113 @@
 {
-  "name": "Stock reorder dashboard",
-  "dataColors": ["#2563EB", "#0E1630", "#8DB0FF", "#4A5675", "#1D4FD7", "#C7D7FE"],
+  "name": "StockReorderTheme",
+  "dataColors": [
+    "#2563EB",
+    "#0E1630",
+    "#8DB0FF",
+    "#4A5675",
+    "#1D4FD7",
+    "#C7D7FE",
+    "#5C8AF0",
+    "#87A9F4",
+    "#B3C8F8",
+    "#D8E3FB",
+    "#2E9E6B",
+    "#C2410C"
+  ],
   "background": "#FFFFFF",
-  "foreground": "#0E1630",
+  "foreground": "#0F2A3D",
   "tableAccent": "#2563EB",
-  "good": "#2563EB",
-  "neutral": "#4A5675",
+  "good": "#2E9E6B",
+  "neutral": "#8A94A0",
   "bad": "#C2410C",
   "maximum": "#2563EB",
-  "center": "#8DB0FF",
-  "minimum": "#FFFFFF",
+  "center": "#87A9F4",
+  "minimum": "#D8E3FB",
+  "null": "#C9D3DC",
   "textClasses": {
-    "callout": { "fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#0E1630" },
-    "title": { "fontFace": "Segoe UI Semibold", "fontSize": 13, "color": "#0E1630" },
-    "header": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#0E1630" },
-    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#4A5675" }
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F2A3D"
+    },
+    "title": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F2A3D"
+    },
+    "header": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F2A3D"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#5B6B7A"
+    }
   },
   "visualStyles": {
     "*": {
       "*": {
-        "border": [{ "show": true, "color": { "solid": { "color": "#E2E7F1" } }, "radius": 8 }],
-        "dropShadow": [{ "show": false }]
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E3E8EE"
+              }
+            },
+            "radius": 12
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "show": false,
+            "fontColor": {
+              "solid": {
+                "color": "#0F2A3D"
+              }
+            },
+            "fontSize": 12,
+            "fontFamily": "Segoe UI Semibold",
+            "alignment": "left"
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ]
       }
     },
     "page": {
       "*": {
-        "background": [{ "color": { "solid": { "color": "#F4F6FB" } }, "transparency": 0 }]
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F4F6F8"
+              }
+            },
+            "transparency": 0
+          }
+        ]
       }
     }
   }

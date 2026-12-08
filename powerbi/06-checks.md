@@ -7,13 +7,16 @@ checked again by the SQL query under it, run against the warehouse:
 docker exec -it stock-reorder-warehouse-1 psql -U stock -d stock
 ```
 
+The numbers added with the report (flagged in time, top slow items, the one-shelf view) were
+reproduced by running the same SQL on the same files in DuckDB (an in-memory port of `sql/02_forecast.sql` and
+`sql/03_rules.sql`), not in PostgreSQL or in Power BI: run the SQL under them against the warehouse to confirm.
+
 No store is picked unless a row says so. If a card differs, the build is wrong somewhere: check the
-relationships, the measure's filter and the slicer's pick first. `08-build-checklist.md` says at
-which step each number is checked.
+relationships, the measure's filter and the slicer's pick first. `08-build-checklist.md` says when to check them.
 
 ## The warehouse, before Power BI
 
-After the DAG run (`08-build-checklist.md`, steps 3 to 5).
+After the DAG run (`08-build-checklist.md`, steps 2 to 4).
 
 | Number | Must show |
 |---|---|
@@ -40,7 +43,9 @@ FROM r
 WHERE on_hand = 0 AND coalesce(prev_on_hand, 1) > 0;
 ```
 
-The backtest numbers are not on the report: they are the project's result, measured in the notebook.
+The backtest numbers are on the first page ("Flagged in time": 1,643 of 4,052) and on page 2 (stock-outs and flagged in time of one
+shelf). The measures `Stock-outs` and `Stock-outs Flagged in Time` add up the `stockout_start` and `flagged_in_time` columns of
+`01-power-query.md`; share flagged in time is 40.5% (shown as 41% in the notebook).
 
 ## Table rows (Table view, bottom left)
 
@@ -52,7 +57,16 @@ The backtest numbers are not on the report: they are the project's result, measu
 | Status | 5 |
 | Date | 1,826 (1 Jan 2013 to 31 Dec 2017) |
 
-## Page 1: Reorder list, and the cards of page 3
+## Page 1 headline cards that ignore the Day slicer
+
+| Card | Must show |
+|---|---|
+| Flagged in time ("1,643 of 4,052", all days; the store slicer applies) | 1,643 of 4,052 |
+| Slow stock, latest day (36.9% on 31 Dec 2017, whatever day is picked) | 36.9% |
+
+Stock-outs seen too late (not on a card) are 4,052 - 1,643 = 2,409; the share flagged in time is 40.5%.
+
+## Page 1: Reorder list (opens on 16 Jul 2017), and the cards of page 3
 
 | Card | 31 Dec 2017 (the last day) | 16 Jul 2017 (a summer Sunday) |
 |---|---|---|
@@ -60,8 +74,8 @@ The backtest numbers are not on the report: they are the project's result, measu
 | Units to Order | 0 | 98,020 |
 | Out of Stock Items (Empty shelves) | 0 | 0 |
 | Stock Value | 7,707,022 | 5,826,826 |
-| Slow Stock Share | 36.9% | 12.6% |
-| Shelves by status (#10) | OK 343, Overstock 157 | OK 342, Reorder 111, Overstock 47 |
+| Slow Stock Share (a card on page 3; page 1 shows the latest-day figure above) | 36.9% | 12.6% |
+| Shelves by status (bars on the Reorder page) | OK 343, Overstock 157 | OK 342, Reorder 111, Overstock 47 |
 
 ```sql
 SELECT date,
@@ -78,28 +92,36 @@ SELECT date, status, count(*) FROM stock_rule
 WHERE date IN ('2017-12-31', '2017-07-16') GROUP BY date, status ORDER BY date, status;
 ```
 
-## Page 2: Stock vs reorder point (store 1, item 15, 1 Jun to 31 Aug 2017)
+## Page 2: One shelf (store 1, item 15, 1 Jun to 31 Aug 2017)
 
 | Card | Must show |
 |---|---|
-| Empty Shelf Days | 11 |
-| Units Sold | 9,494 |
+| Days the shelf closed empty | 11 |
+| Units sold | 9,494 |
+| Stock-outs | 10 |
+| Flagged in time | 6 |
+
+(11 empty days, 10 of them the first day of a stock-out; 6 of those 10 were flagged in time.)
 
 ```sql
 SELECT count(*) FILTER (WHERE on_hand = 0) AS empty_shelf_days, sum(units_sold) AS units_sold
 FROM stock_rule
 WHERE store = 1 AND item = 15 AND date BETWEEN '2017-06-01' AND '2017-08-31';
+
+-- stock-outs and flagged in time: the backtest query above, with
+-- WHERE store = 1 AND item = 15 inside the CTE and the date range on the outer count
 ```
 
 ## Page 3: Slow stock (31 Dec 2017)
 
 | Visual | Must show |
 |---|---|
-| Stock Value (#4) | 7,707,022 |
-| Slow Stock Value (#5) | 2,842,562 |
-| Slow Stock Share (#6) | 36.9% |
-| Stock value by status (#7) | OK 4,864,461, Overstock 2,842,562 |
-| Month-end line (#9), 2017, rounded to whole percent | Jan 42%, Feb 36%, Mar 29%, Apr 19%, May 18%, Jun 14%, Jul 8%, Aug 18%, Sep 18%, Oct 21%, Nov 20%, Dec 37% |
+| Stock value | $7,707,022 |
+| Slow stock value | $2,842,562 |
+| Slow stock share | 36.9% |
+| Stock value by speed | Fast $4,864,461, Slow $2,842,562 (Dead: none) |
+| Top slow items (item: $) | 1: 300,056, 17: 289,429, 49: 270,662 |
+| Month-end line, 2017, rounded to whole percent | Jan 42%, Feb 36%, Mar 29%, Apr 19%, May 18%, Jun 14%, Jul 8%, Aug 18%, Sep 18%, Oct 21%, Nov 20%, Dec 37% |
 
 ```sql
 SELECT status, round(sum(stock_value)) AS stock_value
@@ -113,7 +135,7 @@ WHERE date = (date_trunc('month', date) + interval '1 month - 1 day')::date
 GROUP BY date ORDER BY date;
 ```
 
-## The whole history (a card with no filter, `08-build-checklist.md` step 17)
+## The whole history (page 2 with Store, Item and Days cleared, `08-build-checklist.md` step 6)
 
 | Number | Must show |
 |---|---|

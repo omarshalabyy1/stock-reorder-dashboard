@@ -1,0 +1,44 @@
+table Date
+	dataCategory: Time
+	lineageTag: 969c9f33-b105-54a7-9d7c-b0d0d2b58849
+
+	column Date
+		type: calculatedTableColumn
+		dataType: dateTime
+		isKey
+		formatString: d mmm yyyy
+		lineageTag: 550a42a4-b399-5062-971c-0db36dd6b071
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Month
+		type: calculatedTableColumn
+		dataType: string
+		lineageTag: 83db225f-78ec-5378-9b5d-5c4b60e9c3b4
+		summarizeBy: none
+		sourceColumn: [Month]
+		sortByColumn: 'Month Number'
+
+	column 'Month Number'
+		type: calculatedTableColumn
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4fe34b15-bc21-5be9-9863-d7e642d709e2
+		summarizeBy: none
+		sourceColumn: [Month Number]
+
+	partition Date = calculated
+		mode: import
+		source =
+				VAR FirstDay =
+				    MIN ( StockRule[date] )
+				VAR LastDay =
+				    MAX ( StockRule[date] )
+				RETURN
+				    ADDCOLUMNS (
+				        CALENDAR ( FirstDay, LastDay ),
+				        "Month", FORMAT ( [Date], "mmm yyyy" ),
+				        "Month Number",
+				            YEAR ( [Date] ) * 100 + MONTH ( [Date] )
+				    )

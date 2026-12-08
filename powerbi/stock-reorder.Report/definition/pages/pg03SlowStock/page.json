@@ -5,85 +5,151 @@
   "displayOption": "FitToPage",
   "width": 1280,
   "height": 720,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'bg_pg03SlowStock.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "bg_pg03SlowStock.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#E6E9EC'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
   "visualInteractions": [
     {
-      "source": "v02SlicerDay",
-      "target": "v03SlicerStore",
+      "source": "v01SlicerDay",
+      "target": "v02SlicerStore",
       "type": "NoFilter"
     },
     {
-      "source": "v02SlicerDay",
-      "target": "v09LineSlowShareMonthEnd",
+      "source": "v02SlicerStore",
+      "target": "v01SlicerDay",
       "type": "NoFilter"
     },
     {
-      "source": "v03SlicerStore",
-      "target": "v02SlicerDay",
+      "source": "v01SlicerDay",
+      "target": "v08LineSlowShare",
       "type": "NoFilter"
     },
     {
-      "source": "v07BarValueByStatus",
-      "target": "v02SlicerDay",
+      "source": "v06BarValueBySpeed",
+      "target": "v01SlicerDay",
       "type": "NoFilter"
     },
     {
-      "source": "v07BarValueByStatus",
-      "target": "v03SlicerStore",
+      "source": "v06BarValueBySpeed",
+      "target": "v02SlicerStore",
       "type": "NoFilter"
     },
     {
-      "source": "v07BarValueByStatus",
-      "target": "v08BarTopSlowItems",
+      "source": "v06BarValueBySpeed",
+      "target": "v07BarTopSlowItems",
       "type": "NoFilter"
     },
     {
-      "source": "v07BarValueByStatus",
-      "target": "v09LineSlowShareMonthEnd",
+      "source": "v06BarValueBySpeed",
+      "target": "v08LineSlowShare",
       "type": "NoFilter"
     },
     {
-      "source": "v08BarTopSlowItems",
-      "target": "v02SlicerDay",
+      "source": "v08LineSlowShare",
+      "target": "v01SlicerDay",
       "type": "NoFilter"
     },
     {
-      "source": "v08BarTopSlowItems",
-      "target": "v03SlicerStore",
+      "source": "v08LineSlowShare",
+      "target": "v02SlicerStore",
       "type": "NoFilter"
     },
     {
-      "source": "v09LineSlowShareMonthEnd",
-      "target": "v02SlicerDay",
+      "source": "v08LineSlowShare",
+      "target": "v03KpiStockValue",
       "type": "NoFilter"
     },
     {
-      "source": "v09LineSlowShareMonthEnd",
-      "target": "v03SlicerStore",
+      "source": "v08LineSlowShare",
+      "target": "v04KpiSlowValue",
       "type": "NoFilter"
     },
     {
-      "source": "v09LineSlowShareMonthEnd",
-      "target": "v04CardStockValue",
+      "source": "v08LineSlowShare",
+      "target": "v05KpiSlowShare",
       "type": "NoFilter"
     },
     {
-      "source": "v09LineSlowShareMonthEnd",
-      "target": "v05CardSlowValue",
+      "source": "v08LineSlowShare",
+      "target": "v06BarValueBySpeed",
       "type": "NoFilter"
     },
     {
-      "source": "v09LineSlowShareMonthEnd",
-      "target": "v06CardSlowShare",
+      "source": "v08LineSlowShare",
+      "target": "v07BarTopSlowItems",
       "type": "NoFilter"
     },
     {
-      "source": "v09LineSlowShareMonthEnd",
-      "target": "v07BarValueByStatus",
+      "source": "v07BarTopSlowItems",
+      "target": "v01SlicerDay",
       "type": "NoFilter"
     },
     {
-      "source": "v09LineSlowShareMonthEnd",
-      "target": "v08BarTopSlowItems",
+      "source": "v07BarTopSlowItems",
+      "target": "v02SlicerStore",
       "type": "NoFilter"
     }
   ]

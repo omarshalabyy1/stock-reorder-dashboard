@@ -1,0 +1,16 @@
+table Store
+	lineageTag: 67772c90-545f-58f0-845c-719f3a7a9549
+
+	column store
+		type: calculatedTableColumn
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 20d792bb-f43a-5eb1-af87-29222f58e74c
+		summarizeBy: none
+		sourceColumn: [store]
+
+	partition Store = calculated
+		mode: import
+		source =
+				DISTINCT ( StockRule[store] )

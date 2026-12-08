@@ -1,0 +1,15 @@
+relationship 1c6b354a-fe7a-5bb2-8c85-4d5ef0aab744
+	fromColumn: StockRule.date
+	toColumn: Date.Date
+
+relationship d6b76811-0fe5-55d9-aee1-79e275c96505
+	fromColumn: StockRule.store
+	toColumn: Store.store
+
+relationship 3a49d618-36f8-50f6-b893-1523e90ca7e7
+	fromColumn: StockRule.item
+	toColumn: Item.item
+
+relationship 94b7b527-f2e2-58ad-9315-c63f040ddb1a
+	fromColumn: StockRule.status
+	toColumn: Status.status

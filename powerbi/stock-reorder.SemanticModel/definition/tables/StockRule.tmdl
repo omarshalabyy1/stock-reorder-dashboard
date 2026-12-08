@@ -1,0 +1,152 @@
+table StockRule
+	lineageTag: be195c30-611e-5005-b5d9-1f564a135b21
+
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: a826c161-4017-5889-b25f-a7e8ec8977b7
+		summarizeBy: none
+		sourceColumn: date
+
+	column store
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 54cee894-8de5-55d0-8612-df2fed133374
+		summarizeBy: none
+		sourceColumn: store
+
+	column item
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fdb366a1-ce21-526a-9ca6-7011a182c105
+		summarizeBy: none
+		sourceColumn: item
+
+	column 'Daily Units Sold'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 0dee3016-eede-51d0-a919-561df38cd790
+		summarizeBy: sum
+		sourceColumn: units_sold
+
+	column 'Daily Units Received'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: a6300c95-b27a-5990-b9c3-ee415acdba9d
+		summarizeBy: sum
+		sourceColumn: units_received
+
+	/// Units on the shelf at closing.
+	column 'On Hand'
+		dataType: int64
+		formatString: #,0
+		lineageTag: b46aab1c-22e1-51b6-a74a-184924e8fabf
+		summarizeBy: none
+		sourceColumn: on_hand
+
+	/// Units ordered and not yet delivered.
+	column 'On Order'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 37757de2-31d4-5077-bb7b-ba7894886c8e
+		summarizeBy: none
+		sourceColumn: on_order
+
+	column 'Stock Value Amount'
+		dataType: decimal
+		isHidden
+		formatString: #,0
+		lineageTag: ce177bdf-9d00-59ba-883d-6e12a6deca34
+		summarizeBy: sum
+		sourceColumn: stock_value
+
+	column 'Daily Demand'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 7e596b59-7d98-5eb0-8b93-d7ca3173379f
+		summarizeBy: none
+		sourceColumn: daily_demand
+
+	column 'Safety Stock Qty'
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 4283e5cd-614e-5819-ad7e-a25def40e5e0
+		summarizeBy: none
+		sourceColumn: safety_stock
+
+	/// Order when stock plus orders on the way falls to this.
+	column 'Reorder Point Qty'
+		dataType: double
+		formatString: #,0
+		lineageTag: 87d9aa00-8326-5002-92d7-c94df778afa7
+		summarizeBy: none
+		sourceColumn: reorder_point
+
+	/// Days the shelf lasts at the current pace; blank when nothing sells.
+	column 'Days of Cover'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 7caadcf9-eb46-5816-9daf-9dbb12bf33f4
+		summarizeBy: none
+		sourceColumn: days_of_cover
+
+	column status
+		dataType: string
+		isHidden
+		lineageTag: 05bd9cd8-32f7-5fd9-b6a2-94192ebf4fa5
+		summarizeBy: none
+		sourceColumn: status
+
+	/// Units to order; 0 when the shelf is not on the reorder list.
+	column 'Order Qty'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 89464955-d867-5826-b963-61a8fd502841
+		summarizeBy: none
+		sourceColumn: order_qty
+
+	/// 1 on the day a shelf first closes empty after a day with stock.
+	column 'Stockout Start'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 523c839a-b4a9-57e3-95e2-ca816d23fe22
+		summarizeBy: sum
+		sourceColumn: stockout_start
+
+	/// 1 when that stock-out had a reorder flag 5 to 7 days before.
+	column 'Flagged in Time Flag'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: f0adf970-b147-55dd-bc5a-85fe415d8805
+		summarizeBy: sum
+		sourceColumn: flagged_in_time
+
+	partition StockRule = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("127.0.0.1:5447", "stock", [Query = "SELECT date, store, item, units_sold, units_received, on_hand, on_order, stock_value, daily_demand, safety_stock, reorder_point, days_of_cover, status, order_qty, (on_hand = 0 AND coalesce(lag(on_hand) OVER w, 1) > 0)::int AS stockout_start, (on_hand = 0 AND coalesce(lag(on_hand) OVER w, 1) > 0 AND coalesce(bool_or(order_qty > 0) OVER (w ROWS BETWEEN 7 PRECEDING AND 5 PRECEDING), false))::int AS flagged_in_time FROM stock_rule WINDOW w AS (PARTITION BY store, item ORDER BY date)"]),
+				    ChangedTypes = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"date", type date}, {"store", Int64.Type}, {"item", Int64.Type},
+				            {"units_sold", Int64.Type}, {"units_received", Int64.Type},
+				            {"on_hand", Int64.Type}, {"on_order", Int64.Type},
+				            {"stock_value", Currency.Type},
+				            {"daily_demand", type number}, {"safety_stock", type number},
+				            {"reorder_point", type number}, {"days_of_cover", type number},
+				            {"status", type text}, {"order_qty", Int64.Type},
+				            {"stockout_start", Int64.Type}, {"flagged_in_time", Int64.Type}
+				        }
+				    )
+				in
+				    ChangedTypes
