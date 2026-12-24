@@ -7,13 +7,15 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["StockRule","Item","_Measures"]
+annotation PBI_QueryOrder = ["Sales","Stock Snapshot","Item","Store","Status","Speed","_Measures"]
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-ref table StockRule
+ref table Sales
+ref table 'Stock Snapshot'
 ref table Item
 ref table Store
 ref table Status
+ref table Speed
 ref table Date
 ref table _Measures

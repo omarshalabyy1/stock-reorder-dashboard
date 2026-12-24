@@ -23,11 +23,11 @@
                       "Entity": "Store"
                     }
                   },
-                  "Property": "store"
+                  "Property": "Store Number"
                 }
               },
-              "queryRef": "Store.store",
-              "nativeQueryRef": "store",
+              "queryRef": "Store.Store Number",
+              "nativeQueryRef": "Store Number",
               "displayName": "Store"
             },
             {
@@ -38,11 +38,11 @@
                       "Entity": "Item"
                     }
                   },
-                  "Property": "item"
+                  "Property": "Item Number"
                 }
               },
-              "queryRef": "Item.item",
-              "nativeQueryRef": "item",
+              "queryRef": "Item.Item Number",
+              "nativeQueryRef": "Item Number",
               "displayName": "Item"
             },
             {
@@ -50,13 +50,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "StockRule"
+                      "Entity": "Stock Snapshot"
                     }
                   },
                   "Property": "On Hand"
                 }
               },
-              "queryRef": "StockRule.On Hand",
+              "queryRef": "Stock Snapshot.On Hand",
               "nativeQueryRef": "On Hand",
               "displayName": "On hand"
             },
@@ -65,13 +65,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "StockRule"
+                      "Entity": "Stock Snapshot"
                     }
                   },
                   "Property": "On Order"
                 }
               },
-              "queryRef": "StockRule.On Order",
+              "queryRef": "Stock Snapshot.On Order",
               "nativeQueryRef": "On Order",
               "displayName": "On order"
             },
@@ -80,13 +80,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "StockRule"
+                      "Entity": "Stock Snapshot"
                     }
                   },
                   "Property": "Days of Cover"
                 }
               },
-              "queryRef": "StockRule.Days of Cover",
+              "queryRef": "Stock Snapshot.Days of Cover",
               "nativeQueryRef": "Days of Cover",
               "displayName": "Days left"
             },
@@ -95,13 +95,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "StockRule"
+                      "Entity": "Stock Snapshot"
                     }
                   },
                   "Property": "Reorder Point Qty"
                 }
               },
-              "queryRef": "StockRule.Reorder Point Qty",
+              "queryRef": "Stock Snapshot.Reorder Point Qty",
               "nativeQueryRef": "Reorder Point Qty",
               "displayName": "Reorder point"
             },
@@ -110,13 +110,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "StockRule"
+                      "Entity": "Stock Snapshot"
                     }
                   },
                   "Property": "Order Qty"
                 }
               },
-              "queryRef": "StockRule.Order Qty",
+              "queryRef": "Stock Snapshot.Order Qty",
               "nativeQueryRef": "Order Qty",
               "displayName": "Order"
             }
@@ -130,7 +130,7 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "StockRule"
+                    "Entity": "Stock Snapshot"
                   }
                 },
                 "Property": "Days of Cover"
@@ -215,7 +215,7 @@
                                 "Column": {
                                   "Expression": {
                                     "SourceRef": {
-                                      "Entity": "StockRule"
+                                      "Entity": "Stock Snapshot"
                                     }
                                   },
                                   "Property": "Days of Cover"
@@ -249,7 +249,7 @@
                 }
               }
             ],
-            "metadata": "StockRule.Days of Cover"
+            "metadata": "Stock Snapshot.Days of Cover"
           }
         }
       ],
@@ -327,7 +327,7 @@
             }
           },
           "selector": {
-            "metadata": "StockRule.Order Qty"
+            "metadata": "Stock Snapshot.Order Qty"
           }
         }
       ]
@@ -429,7 +429,7 @@
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "StockRule"
+                "Entity": "Stock Snapshot"
               }
             },
             "Property": "Order Qty"
@@ -441,7 +441,7 @@
           "From": [
             {
               "Name": "x",
-              "Entity": "StockRule",
+              "Entity": "Stock Snapshot",
               "Type": 0
             }
           ],

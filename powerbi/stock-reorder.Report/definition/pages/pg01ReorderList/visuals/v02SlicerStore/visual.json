@@ -23,11 +23,11 @@
                       "Entity": "Store"
                     }
                   },
-                  "Property": "store"
+                  "Property": "Store Number"
                 }
               },
-              "queryRef": "Store.store",
-              "nativeQueryRef": "store"
+              "queryRef": "Store.Store Number",
+              "nativeQueryRef": "Store Number"
             }
           ]
         }

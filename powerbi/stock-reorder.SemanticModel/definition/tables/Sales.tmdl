@@ -1,0 +1,48 @@
+/// Fact, transaction: units sold, one row per day, store and item. 913,000 rows, 2013-01-01 to 2017-12-31. Units add up across every dimension, days included.
+table Sales
+	lineageTag: 690a4c35-e105-572c-8691-acc6e7ef513a
+
+	/// The day of the sale (key to Date).
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 24a4e9de-6c1d-5b08-a9f1-acc0d1402fa2
+		summarizeBy: none
+		sourceColumn: date
+
+	/// The store (key to Store).
+	column 'Store Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4e0a7f72-234a-5a80-978a-62b9a063cc6b
+		summarizeBy: none
+		sourceColumn: store_key
+
+	/// The item (key to Item).
+	column 'Item Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d43a9298-6469-5162-9178-eb8253f412d8
+		summarizeBy: none
+		sourceColumn: item_key
+
+	/// Units sold that day in that store of that item; 0 on a day with no sale. Read through the Units Sold measure.
+	column 'Units Sold'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 1977565b-9396-57d3-8e1c-1ed7a6649d2b
+		summarizeBy: none
+		sourceColumn: units_sold
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("127.0.0.1:5447", "stock", [Query = "SELECT date, store_key, item_key, units_sold FROM fact_sales"]),
+				    ChangedTypes = Table.TransformColumnTypes(Source, {{"date", type date}, {"store_key", Int64.Type}, {"item_key", Int64.Type}, {"units_sold", Int64.Type}})
+				in
+				    ChangedTypes

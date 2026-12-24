@@ -2,10 +2,10 @@
 //
 // All measures live in the _Measures table (already in stock-reorder.SemanticModel). This file is the
 // reference copy: what each returns, its format string and display folder, then the DAX as formatted by
-// DaxFormatter. Cards and charts use these measures only; the reorder table also shows five StockRule columns shelf by
+// DaxFormatter. Cards and charts use these measures only; the reorder table also shows five 'Stock Snapshot' columns shelf by
 // shelf. There are no calculated columns; the DAX tables are in 02-model.md.
 //
-// 14 measures are the project's original set; the last four (Slow Stock Share Latest, Stock-outs, Stock-outs Flagged in
+// 18 measures: 14 are the project's original set; the last four (Slow Stock Share Latest, Stock-outs, Stock-outs Flagged in
 // Time, Flagged in Time Text) carry the stock-out backtest and the slow-stock headline on the first page.
 //
 // "The day" below is the day picked in the Day slicer (pages 1 and 3). With no day picked, or on a month axis, it is the
@@ -25,8 +25,8 @@ Items to Reorder =
 VAR Day = [Selected Day]
 RETURN
     CALCULATE (
-        COUNTROWS ( StockRule ),
-        StockRule[Order Qty] > 0,
+        COUNTROWS ( 'Stock Snapshot' ),
+        'Stock Snapshot'[Order Qty] > 0,
         'Date'[Date] = Day
     )
 
@@ -35,7 +35,7 @@ RETURN
 Units to Order =
 VAR Day = [Selected Day]
 RETURN
-    CALCULATE ( SUM ( StockRule[Order Qty] ), 'Date'[Date] = Day )
+    CALCULATE ( SUM ( 'Stock Snapshot'[Order Qty] ), 'Date'[Date] = Day )
 
 // Shelves that closed empty that day.
 // Format: #,0  Folder: 1 Reorder list
@@ -43,8 +43,8 @@ Out of Stock Items =
 VAR Day = [Selected Day]
 VAR EmptyShelves =
     CALCULATE (
-        COUNTROWS ( StockRule ),
-        StockRule[On Hand] = 0,
+        COUNTROWS ( 'Stock Snapshot' ),
+        'Stock Snapshot'[On Hand] = 0,
         'Date'[Date] = Day
     )
 RETURN
@@ -55,14 +55,20 @@ RETURN
 Store Items =
 VAR Day = [Selected Day]
 RETURN
-    CALCULATE ( COUNTROWS ( StockRule ), 'Date'[Date] = Day )
+    CALCULATE ( COUNTROWS ( 'Stock Snapshot' ), 'Date'[Date] = Day )
 
 // Value of the stock on the shelves at closing that day, at cost.
 // Format: $#,0  Folder: 1 Reorder list
 Stock Value =
 VAR Day = [Selected Day]
 RETURN
-    CALCULATE ( SUM ( StockRule[Stock Value Amount] ), 'Date'[Date] = Day )
+    CALCULATE (
+        SUMX (
+            'Stock Snapshot',
+            'Stock Snapshot'[On Hand] * RELATED ( 'Item'[Unit Cost] )
+        ),
+        'Date'[Date] = Day
+    )
 
 
 // ---------- Display folder: 2 Stock vs reorder point ----------
@@ -70,35 +76,44 @@ RETURN
 // Units sold over the days in view.
 // Format: #,0  Folder: 2 Stock vs reorder point
 Units Sold =
-    SUM ( StockRule[Daily Units Sold] )
+    SUM ( Sales[Units Sold] )
 
 // Days a shelf closed empty, counted per store and item, over the days in view. A stock-out that lasts three days counts three.
 // Format: #,0  Folder: 2 Stock vs reorder point
 Empty Shelf Days =
 VAR EmptyRows =
-    CALCULATE ( COUNTROWS ( StockRule ), StockRule[On Hand] = 0 )
+    CALCULATE ( COUNTROWS ( 'Stock Snapshot' ), 'Stock Snapshot'[On Hand] = 0 )
 RETURN
     COALESCE ( EmptyRows, 0 )
 
-// Stock on the shelf at closing; with one store and item picked, that shelf's line.
+// Stock on the shelf at closing of the last day in view (a balance: never added across days). With one store and item picked, that shelf's line.
 // Format: #,0  Folder: 2 Stock vs reorder point
 Stock On Hand =
-    SUM ( StockRule[On Hand] )
+    CALCULATE (
+        SUM ( 'Stock Snapshot'[On Hand] ),
+        LASTDATE ( 'Date'[Date] )
+    )
 
-// The reorder point; with one store and item picked, that shelf's line.
+// The reorder point at the last day in view. With one store and item picked, that shelf's line.
 // Format: #,0  Folder: 2 Stock vs reorder point
 Reorder Point =
-    SUM ( StockRule[Reorder Point Qty] )
+    CALCULATE (
+        SUM ( 'Stock Snapshot'[Reorder Point Qty] ),
+        LASTDATE ( 'Date'[Date] )
+    )
 
-// The safety stock; with one store and item picked, that shelf's line.
+// The safety stock at the last day in view. With one store and item picked, that shelf's line.
 // Format: #,0  Folder: 2 Stock vs reorder point
 Safety Stock =
-    SUM ( StockRule[Safety Stock Qty] )
+    CALCULATE (
+        SUM ( 'Stock Snapshot'[Safety Stock Qty] ),
+        LASTDATE ( 'Date'[Date] )
+    )
 
 // Stock on the days the shelf was on the reorder list, blank on the others: the chart's alert dots.
 // Format: #,0  Folder: 2 Stock vs reorder point
 Stock When Flagged =
-    CALCULATE ( [Stock On Hand], StockRule[Order Qty] > 0 )
+    CALCULATE ( [Stock On Hand], 'Stock Snapshot'[Order Qty] > 0 )
 
 
 // ---------- Display folder: 3 Slow stock ----------
@@ -106,14 +121,14 @@ Stock When Flagged =
 // Stock value that day in slow stock: shelves with more than 30 days of cover.
 // Format: $#,0  Folder: 3 Slow stock
 Slow Stock Value =
-    CALCULATE ( [Stock Value], Status[status] = "Overstock" )
+    CALCULATE ( [Stock Value], 'Status'[Status] = "Overstock" )
 
 // Share of the day's stock value sitting in slow stock. On a month axis it is the month-end share.
 // Format: 0.0%  Folder: 3 Slow stock
 Slow Stock Share =
 VAR SlowValue = [Slow Stock Value]
 VAR AllValue =
-    CALCULATE ( [Stock Value], REMOVEFILTERS ( Status ) )
+    CALCULATE ( [Stock Value], REMOVEFILTERS ( Status ), REMOVEFILTERS ( Speed ) )
 RETURN
     DIVIDE ( SlowValue, AllValue )
 
@@ -135,12 +150,12 @@ RETURN
 // Times a shelf ran out: the first empty closing after a day with stock. Counted over the days in view.
 // Format: #,0  Folder: 4 Stock-outs
 Stock-outs =
-    SUM ( StockRule[Stockout Start] )
+    SUM ( 'Stock Snapshot'[Stockout Start] )
 
 // Stock-outs that had a reorder flag 5 to 7 days before, early enough to order and receive the stock.
 // Format: #,0  Folder: 4 Stock-outs
 Stock-outs Flagged in Time =
-    SUM ( StockRule[Flagged in Time Flag] )
+    SUM ( 'Stock Snapshot'[Flagged in Time Flag] )
 
 // Headline text: stock-outs flagged in time, of all stock-outs.
 // Format: @  Folder: 4 Stock-outs

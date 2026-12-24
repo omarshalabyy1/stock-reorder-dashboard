@@ -1,0 +1,115 @@
+/// Fact, periodic snapshot: the stock of each shelf (store and item) at closing every day, with the judgment the reorder rules gave it that day. 913,000 rows. On Hand and On Order are balances: read the closing balance of a day, never add them across days.
+table 'Stock Snapshot'
+	lineageTag: 8c231040-df00-5b9c-8ad7-d904285bfb50
+
+	/// The closing day (key to Date).
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 4c6b5f91-de16-5784-82e0-8c1a41489c56
+		summarizeBy: none
+		sourceColumn: date
+
+	/// The store (key to Store).
+	column 'Store Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: df37e374-bc77-51e4-b626-0259587bd776
+		summarizeBy: none
+		sourceColumn: store_key
+
+	/// The item (key to Item).
+	column 'Item Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c96f7c9a-1fbb-5663-a417-8b421b08d1b0
+		summarizeBy: none
+		sourceColumn: item_key
+
+	/// The rule's verdict on the shelf that day (key to Status).
+	column 'Status Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 94b357e3-72c1-5f5b-965f-a1cb3219ce85
+		summarizeBy: none
+		sourceColumn: status_key
+
+	/// Units on the shelf at closing. A balance: never added across days.
+	column 'On Hand'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 380d7bdb-a84f-55f3-ad11-965cb6f522b7
+		summarizeBy: none
+		sourceColumn: on_hand
+
+	/// Units ordered and not yet delivered at closing. A balance: never added across days.
+	column 'On Order'
+		dataType: int64
+		formatString: #,0
+		lineageTag: cb086cb8-3498-5853-922f-6e2ebc4c71ab
+		summarizeBy: none
+		sourceColumn: on_order
+
+	/// Units kept as a buffer against demand swings until the delivery: 1.65 x the daily swing x the square root of the delivery days.
+	column 'Safety Stock Qty'
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 458b219b-6341-56da-a31d-5acc496d0c7e
+		summarizeBy: none
+		sourceColumn: safety_stock
+
+	/// Order when stock plus orders on the way falls to this: daily demand x delivery days + safety stock.
+	column 'Reorder Point Qty'
+		dataType: double
+		formatString: #,0
+		lineageTag: 1ee55a95-5548-595c-9ea3-cf86a8fd2243
+		summarizeBy: none
+		sourceColumn: reorder_point
+
+	/// Days the shelf lasts at the current pace: on hand / daily demand. Blank when nothing sells.
+	column 'Days of Cover'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 2f179094-3bf7-5438-a742-0795047161a5
+		summarizeBy: none
+		sourceColumn: days_of_cover
+
+	/// Units to order; 0 when the shelf is not on the reorder list.
+	column 'Order Qty'
+		dataType: int64
+		formatString: #,0
+		lineageTag: afe6ff6b-52dc-56e2-8f5a-f16cdc80ef10
+		summarizeBy: none
+		sourceColumn: order_qty
+
+	/// 1 on the day a shelf first closes empty after a day with stock, else 0.
+	column 'Stockout Start'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: c361dc0a-575e-5816-9e42-29706f7a617b
+		summarizeBy: none
+		sourceColumn: stockout_start
+
+	/// 1 when that stock-out had a reorder flag 5 to 7 days before, early enough to order and receive the stock, else 0.
+	column 'Flagged in Time Flag'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 4a8385bc-188f-5406-b387-e6ae1a0f2377
+		summarizeBy: none
+		sourceColumn: flagged_in_time
+
+	partition 'Stock Snapshot' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("127.0.0.1:5447", "stock", [Query = "SELECT date, store_key, item_key, status_key, on_hand, on_order, safety_stock, reorder_point, days_of_cover, order_qty, stockout_start, flagged_in_time FROM fact_stock"]),
+				    ChangedTypes = Table.TransformColumnTypes(Source, {{"date", type date}, {"store_key", Int64.Type}, {"item_key", Int64.Type}, {"status_key", Int64.Type}, {"on_hand", Int64.Type}, {"on_order", Int64.Type}, {"safety_stock", type number}, {"reorder_point", type number}, {"days_of_cover", type number}, {"order_qty", Int64.Type}, {"stockout_start", Int64.Type}, {"flagged_in_time", Int64.Type}})
+				in
+				    ChangedTypes

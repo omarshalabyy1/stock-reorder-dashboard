@@ -23,11 +23,11 @@
                       "Entity": "Item"
                     }
                   },
-                  "Property": "item"
+                  "Property": "Item Number"
                 }
               },
-              "queryRef": "Item.item",
-              "nativeQueryRef": "item"
+              "queryRef": "Item.Item Number",
+              "nativeQueryRef": "Item Number"
             }
           ]
         },
@@ -289,7 +289,7 @@
                 "Entity": "Item"
               }
             },
-            "Property": "item"
+            "Property": "Item Number"
           }
         },
         "type": "TopN",
@@ -322,7 +322,7 @@
                               "Source": "i"
                             }
                           },
-                          "Property": "item"
+                          "Property": "Item Number"
                         },
                         "Name": "field"
                       }
@@ -366,7 +366,7 @@
                             "Source": "i"
                           }
                         },
-                        "Property": "item"
+                        "Property": "Item Number"
                       }
                     }
                   ],

@@ -14,6 +14,44 @@ reproduced by running the same SQL on the same files in DuckDB (an in-memory por
 No store is picked unless a row says so. If a card differs, the build is wrong somewhere: check the
 relationships, the measure's filter and the slicer's pick first. `08-build-checklist.md` says when to check them.
 
+## Before and after the redesign (the model must not change a number)
+
+`powerbi/baseline.json` was captured **before any change** from the input files (`python analysis/baseline.py --capture`: the old
+`sql/02_forecast.sql` and `sql/03_rules.sql` replayed on `data/input/*.csv` in DuckDB, not in PostgreSQL). After the redesign,
+`python analysis/baseline.py` runs the new views of `sql/04_model.sql` on the same files, joins the two facts and the dimensions back
+together the way the model does (stock value = `On Hand` x `Item[Unit Cost]`) and compares every figure of `baseline.json`,
+including a hash of all 913,000 rows with every column the model keeps. Result: **identical** (the script exits 0).
+
+These are the figures (before = after):
+
+| Figure | Value |
+|---|---|
+| Rows (shelf-days) | 913,000 |
+| Units sold, all days | 47,514,528 |
+| Empty shelf days, all days / 2017 | 4,434 / 567 |
+| Stock-outs / flagged in the 7 days before / flagged in time | 4,052 / 4,052 / 1,643 |
+| Shelves to reorder, 31 Dec 2017 / 16 Jul 2017 | 0 / 111 |
+| Shelves with status Reorder (below the reorder point), 31 Dec 2017 / 16 Jul 2017 | 0 / 111 |
+| Units to order, 31 Dec 2017 / 16 Jul 2017 | 0 / 98,020 |
+| Empty shelves, 31 Dec 2017 / 16 Jul 2017 | 0 / 0 |
+| Stock value, 31 Dec 2017 / 16 Jul 2017 | $7,707,022.48 / $5,826,826.26 |
+| Slow stock value, 31 Dec 2017 | $2,842,561.84 |
+| Slow stock share, 31 Dec 2017 / 16 Jul 2017 | 36.88% / 12.55% |
+| Stock value by speed, 31 Dec 2017 | Fast $4,864,460.64, Slow $2,842,561.84 |
+| Shelves by status, 31 Dec 2017 | OK 343, Overstock 157 |
+| Shelves by status, 16 Jul 2017 | OK 342, Overstock 47, Reorder 111 |
+| On hand by store, 31 Dec 2017 (stores 1 to 10) | 39,785, 56,392, 49,928, 45,975, 33,477, 33,314, 30,480, 53,769, 46,308, 49,461 |
+| Units sold by store, all days (stores 1 to 10) | 4,297,786, 6,097,297, 5,413,468, 4,992,651, 3,615,541, 3,613,040, 3,306,605, 5,833,171, 5,005,658, 5,339,311 |
+| Stock-outs by store (stores 1 to 10) | 393, 392, 429, 396, 407, 400, 411, 418, 419, 387 |
+| Units sold, items 1 / 15 / 17 / 49 | 401,384, 1,565,512, 602,486, 535,663 |
+| Top 3 slow items, 31 Dec 2017 (item: $) | 1: 300,056.40, 17: 289,428.60, 49: 270,662.40 |
+| One shelf (store 1, item 15, 1 Jun to 31 Aug 2017): empty days / units sold / stock-outs / flagged in time | 11 / 9,494 / 10 / 6 |
+
+The headline figures were also re-derived with a separate pandas script, without the repo's SQL (rolling 28-day mean and swing, the rule, the stock-out flags): units sold, empty shelf days, stock-outs, flagged in time, shelves and units to reorder on 16 Jul 2017, stock value on both days and slow stock value on 31 Dec 2017 all equal `baseline.json`.
+
+Not covered: the DAX measures and the visuals were not run (Power BI Desktop was not opened), and `sql/04_model.sql` was run in
+DuckDB, not PostgreSQL (Docker stayed quit). The checks below are what Desktop and PostgreSQL still have to confirm.
+
 ## The warehouse, before Power BI
 
 After the DAG run (`08-build-checklist.md`, steps 2 to 4).
@@ -49,12 +87,16 @@ shelf). The measures `Stock-outs` and `Stock-outs Flagged in Time` add up the `s
 
 ## Table rows (Table view, bottom left)
 
+Also in [`numbers.json`](numbers.json) (`python analysis/baseline.py --counts`).
+
 | Table | Rows |
 |---|---|
-| StockRule | 913,000 |
+| Sales | 913,000 |
+| Stock Snapshot | 913,000 |
 | Item | 50 |
 | Store | 10 |
 | Status | 5 |
+| Speed | 4 |
 | Date | 1,826 (1 Jan 2013 to 31 Dec 2017) |
 
 ## Page 1 headline cards that ignore the Day slicer

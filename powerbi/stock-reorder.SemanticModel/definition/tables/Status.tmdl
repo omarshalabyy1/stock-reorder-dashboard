@@ -1,55 +1,39 @@
+/// Dimension: the five verdicts of the reorder rule (sql/03_rules.sql), most urgent first. Each rolls up to one speed.
 table Status
-	lineageTag: 30dd9764-4d51-5c6c-9620-3843a2b5924d
+	lineageTag: 99f1caa4-654f-52d8-86ed-c9cbd49a0e39
 
-	column status
-		type: calculatedTableColumn
-		dataType: string
+	/// Key of the status, in the order the report shows them.
+	column 'Status Key'
+		dataType: int64
+		isHidden
 		isKey
-		lineageTag: 337a130e-2f8e-5e71-b665-b2c3b0d5586a
-		summarizeBy: none
-		sourceColumn: [status]
-		sortByColumn: 'Status Order'
-
-	column 'Status Order'
-		type: calculatedTableColumn
-		dataType: int64
-		isHidden
 		formatString: 0
-		lineageTag: dcc70144-f8db-56f0-9a7c-5192c74029ca
+		lineageTag: 652ad119-dc2f-5cd8-9731-c3a0570e765b
 		summarizeBy: none
-		sourceColumn: [Status Order]
+		sourceColumn: status_key
 
-	/// Fast = Reorder or OK, Slow = more than 30 days of cover, Dead = stock with no sales in the forecast window.
-	column Speed
-		type: calculatedTableColumn
+	/// Out of stock: nothing left at closing. Reorder: stock plus orders on the way at or under the reorder point. OK. Overstock: more than 30 days of cover. Dead: stock on the shelf and no sale in the forecast window.
+	column Status
 		dataType: string
-		lineageTag: 1d519101-442c-5d5d-a8c4-7cbf674dde36
+		lineageTag: 19242fad-4e8c-5bca-a33e-932e918df2f2
 		summarizeBy: none
-		sourceColumn: [Speed]
-		sortByColumn: 'Speed Order'
+		sourceColumn: status
+		sortByColumn: 'Status Key'
 
-	column 'Speed Order'
-		type: calculatedTableColumn
+	/// The speed this status rolls up to (key to Speed).
+	column 'Speed Key'
 		dataType: int64
 		isHidden
 		formatString: 0
-		lineageTag: ad0c0d75-e01c-5da3-8fa6-9e1720ec3374
+		lineageTag: 38f1df59-d283-5356-833d-fcadb4bd7de4
 		summarizeBy: none
-		sourceColumn: [Speed Order]
+		sourceColumn: speed_key
 
-	partition Status = calculated
+	partition Status = m
 		mode: import
 		source =
-				DATATABLE (
-				    "status", STRING,
-				    "Status Order", INTEGER,
-				    "Speed", STRING,
-				    "Speed Order", INTEGER,
-				    {
-				        { "Out of stock", 1, "Empty", 4 },
-				        { "Reorder", 2, "Fast", 1 },
-				        { "OK", 3, "Fast", 1 },
-				        { "Overstock", 4, "Slow", 2 },
-				        { "Dead", 5, "Dead", 3 }
-				    }
-				)
+				let
+				    Source = PostgreSQL.Database("127.0.0.1:5447", "stock", [Query = "SELECT status_key, status, speed_key FROM dim_status"]),
+				    ChangedTypes = Table.TransformColumnTypes(Source, {{"status_key", Int64.Type}, {"status", type text}, {"speed_key", Int64.Type}})
+				in
+				    ChangedTypes

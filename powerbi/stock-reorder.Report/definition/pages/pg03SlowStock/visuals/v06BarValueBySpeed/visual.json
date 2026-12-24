@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Status"
+                      "Entity": "Speed"
                     }
                   },
                   "Property": "Speed"
                 }
               },
-              "queryRef": "Status.Speed",
+              "queryRef": "Speed.Speed",
               "nativeQueryRef": "Speed"
             }
           ]
@@ -57,7 +57,7 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Status"
+                    "Entity": "Speed"
                   }
                 },
                 "Property": "Speed"
@@ -186,7 +186,7 @@
                       "Column": {
                         "Expression": {
                           "SourceRef": {
-                            "Entity": "Status"
+                            "Entity": "Speed"
                           }
                         },
                         "Property": "Speed"
@@ -227,7 +227,7 @@
                       "Column": {
                         "Expression": {
                           "SourceRef": {
-                            "Entity": "Status"
+                            "Entity": "Speed"
                           }
                         },
                         "Property": "Speed"
@@ -268,7 +268,7 @@
                       "Column": {
                         "Expression": {
                           "SourceRef": {
-                            "Entity": "Status"
+                            "Entity": "Speed"
                           }
                         },
                         "Property": "Speed"
@@ -384,7 +384,7 @@
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "Status"
+                "Entity": "Speed"
               }
             },
             "Property": "Speed"
@@ -396,7 +396,7 @@
           "From": [
             {
               "Name": "s",
-              "Entity": "Status",
+              "Entity": "Speed",
               "Type": 0
             }
           ],

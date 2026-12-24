@@ -17,3 +17,11 @@ Saved slicer days (chosen from the data): Reorder list 16 Jul 2017 (111 shelves 
 Control totals (06-checks.md) were reproduced in DuckDB from data/input, not in PostgreSQL and not in Power BI.
 
 A six-page variant (cover, overview, stock-outs, data table) was built first and is kept in the shared notes folder: stock-reorder-six-page-variant.
+
+Model redesign 2026-12-09 (gig evidence pass, rules M1 to M13 of powerbi-kit/gigs/AGENTS.md):
+- Step 0 baseline captured before any change: powerbi/baseline.json (script analysis/baseline.py --capture, DuckDB replay of sql/02 and sql/03 on data/input/*.csv). It matches every number of 06-checks.md.
+- Model: StockRule split into Sales (transaction) and Stock Snapshot (daily snapshot with the rule's verdict); Item gets unit cost and lead days; Store and Status now come from the warehouse; Status > Speed normalized; 8 tables + _Measures, 8 relationships. Views in sql/04_model.sql run by the `rules` step; six Power Query queries instead of two. Reasons and the second-fact check: 02-model.md.
+- python analysis/baseline.py: new views joined back = identical to baseline.json (exit 0). numbers.json = row counts. python powerbi/diagram.py redraws docs/star-schema.drawio.svg and SemanticModel/diagramLayout.json from the TMDL.
+- Validated: pbip_check.py 0 errors 0 warnings; pbip-validator agent 0 errors (validate_pbip.py, 55 of 55 PBIR files against their schemas, 71 report field references resolve, TMDL structure); DaxFormatter parsed the changed measures and the Date table.
+- NOT run: Power BI Desktop (DAX values, refresh, rendering), PostgreSQL and the Airflow DAG (Docker stayed quit): sql/04_model.sql ran in DuckDB only. Pending Docker: run `python pipeline.py` (or trigger the DAG), then the checks in 06-checks.md against the warehouse; Desktop: open, Refresh, check the Table view counts and the page numbers.
+- Known, not changed: pg01ReorderList v07KpiSlow and v08TableReorderList share tabOrder 6 (older than this pass).

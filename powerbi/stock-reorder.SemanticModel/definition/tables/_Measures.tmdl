@@ -1,6 +1,7 @@
 table _Measures
 	lineageTag: ae934647-b280-5a46-a24d-a37abb16b732
 
+	/// Placeholder column: a table needs one; hidden. The table holds measures only.
 	column Column1
 		dataType: string
 		isHidden
@@ -20,8 +21,8 @@ table _Measures
 			VAR Day = [Selected Day]
 			RETURN
 			    CALCULATE (
-			        COUNTROWS ( StockRule ),
-			        StockRule[Order Qty] > 0,
+			        COUNTROWS ( 'Stock Snapshot' ),
+			        'Stock Snapshot'[Order Qty] > 0,
 			        'Date'[Date] = Day
 			    )
 		formatString: #,0
@@ -32,7 +33,7 @@ table _Measures
 	measure 'Units to Order' =
 			VAR Day = [Selected Day]
 			RETURN
-			    CALCULATE ( SUM ( StockRule[Order Qty] ), 'Date'[Date] = Day )
+			    CALCULATE ( SUM ( 'Stock Snapshot'[Order Qty] ), 'Date'[Date] = Day )
 		formatString: #,0
 		displayFolder: 1 Reorder list
 		lineageTag: dabdb746-817b-5315-81c3-ecb0f6d7ab64
@@ -42,8 +43,8 @@ table _Measures
 			VAR Day = [Selected Day]
 			VAR EmptyShelves =
 			    CALCULATE (
-			        COUNTROWS ( StockRule ),
-			        StockRule[On Hand] = 0,
+			        COUNTROWS ( 'Stock Snapshot' ),
+			        'Stock Snapshot'[On Hand] = 0,
 			        'Date'[Date] = Day
 			    )
 			RETURN
@@ -56,7 +57,7 @@ table _Measures
 	measure 'Store Items' =
 			VAR Day = [Selected Day]
 			RETURN
-			    CALCULATE ( COUNTROWS ( StockRule ), 'Date'[Date] = Day )
+			    CALCULATE ( COUNTROWS ( 'Stock Snapshot' ), 'Date'[Date] = Day )
 		formatString: #,0
 		displayFolder: 1 Reorder list
 		lineageTag: 768e191b-e557-538d-8934-ff7ee888f3fe
@@ -65,13 +66,19 @@ table _Measures
 	measure 'Stock Value' =
 			VAR Day = [Selected Day]
 			RETURN
-			    CALCULATE ( SUM ( StockRule[Stock Value Amount] ), 'Date'[Date] = Day )
+			    CALCULATE (
+			        SUMX (
+			            'Stock Snapshot',
+			            'Stock Snapshot'[On Hand] * RELATED ( 'Item'[Unit Cost] )
+			        ),
+			        'Date'[Date] = Day
+			    )
 		formatString: \$#,0
 		displayFolder: 1 Reorder list
 		lineageTag: ab0e3654-df86-5129-bf76-7940c4c53bee
 
 	/// Units sold over the days in view.
-	measure 'Units Sold' = SUM ( StockRule[Daily Units Sold] )
+	measure 'Units Sold' = SUM ( Sales[Units Sold] )
 		formatString: #,0
 		displayFolder: 2 Stock vs reorder point
 		lineageTag: bb541a84-93b1-5bc4-b951-bc98f98c4f13
@@ -79,39 +86,51 @@ table _Measures
 	/// Days a shelf closed empty, counted per store and item, over the days in view. A stock-out that lasts three days counts three.
 	measure 'Empty Shelf Days' =
 			VAR EmptyRows =
-			    CALCULATE ( COUNTROWS ( StockRule ), StockRule[On Hand] = 0 )
+			    CALCULATE ( COUNTROWS ( 'Stock Snapshot' ), 'Stock Snapshot'[On Hand] = 0 )
 			RETURN
 			    COALESCE ( EmptyRows, 0 )
 		formatString: #,0
 		displayFolder: 2 Stock vs reorder point
 		lineageTag: 171dd254-75c2-5c4b-a13b-fb6c8ccee27e
 
-	/// Stock on the shelf at closing; with one store and item picked, that shelf's line.
-	measure 'Stock On Hand' = SUM ( StockRule[On Hand] )
+	/// Stock on the shelf at closing of the last day in view (a balance: never added across days). With one store and item picked, that shelf's line.
+	measure 'Stock On Hand' =
+			CALCULATE (
+			    SUM ( 'Stock Snapshot'[On Hand] ),
+			    LASTDATE ( 'Date'[Date] )
+			)
 		formatString: #,0
 		displayFolder: 2 Stock vs reorder point
 		lineageTag: 4e7694a3-6066-5d74-b61b-039dd7218e1b
 
-	/// The reorder point; with one store and item picked, that shelf's line.
-	measure 'Reorder Point' = SUM ( StockRule[Reorder Point Qty] )
+	/// The reorder point at the last day in view. With one store and item picked, that shelf's line.
+	measure 'Reorder Point' =
+			CALCULATE (
+			    SUM ( 'Stock Snapshot'[Reorder Point Qty] ),
+			    LASTDATE ( 'Date'[Date] )
+			)
 		formatString: #,0
 		displayFolder: 2 Stock vs reorder point
 		lineageTag: 3355e447-6cf8-5f74-b970-ab9bdead1cfe
 
-	/// The safety stock; with one store and item picked, that shelf's line.
-	measure 'Safety Stock' = SUM ( StockRule[Safety Stock Qty] )
+	/// The safety stock at the last day in view. With one store and item picked, that shelf's line.
+	measure 'Safety Stock' =
+			CALCULATE (
+			    SUM ( 'Stock Snapshot'[Safety Stock Qty] ),
+			    LASTDATE ( 'Date'[Date] )
+			)
 		formatString: #,0
 		displayFolder: 2 Stock vs reorder point
 		lineageTag: 2869cb6c-e392-5410-a077-7f0087bb0f51
 
 	/// Stock on the days the shelf was on the reorder list, blank on the others: the chart's alert dots.
-	measure 'Stock When Flagged' = CALCULATE ( [Stock On Hand], StockRule[Order Qty] > 0 )
+	measure 'Stock When Flagged' = CALCULATE ( [Stock On Hand], 'Stock Snapshot'[Order Qty] > 0 )
 		formatString: #,0
 		displayFolder: 2 Stock vs reorder point
 		lineageTag: 1d58c8b1-c747-51d9-9a55-4d1ea6c093df
 
 	/// Stock value that day in slow stock: shelves with more than 30 days of cover.
-	measure 'Slow Stock Value' = CALCULATE ( [Stock Value], Status[status] = "Overstock" )
+	measure 'Slow Stock Value' = CALCULATE ( [Stock Value], 'Status'[Status] = "Overstock" )
 		formatString: \$#,0
 		displayFolder: 3 Slow stock
 		lineageTag: 25a1b439-4cdd-5401-a0cb-080e2217ba71
@@ -120,7 +139,11 @@ table _Measures
 	measure 'Slow Stock Share' =
 			VAR SlowValue = [Slow Stock Value]
 			VAR AllValue =
-			    CALCULATE ( [Stock Value], REMOVEFILTERS ( Status ) )
+			    CALCULATE (
+			        [Stock Value],
+			        REMOVEFILTERS ( 'Status' ),
+			        REMOVEFILTERS ( 'Speed' )
+			    )
 			RETURN
 			    DIVIDE ( SlowValue, AllValue )
 		formatString: 0.0%
@@ -142,13 +165,13 @@ table _Measures
 		lineageTag: 7980ea0d-194e-5e3a-86d4-8e6d37fbcc1e
 
 	/// Times a shelf ran out: the first empty closing after a day with stock. Counted over the days in view.
-	measure 'Stock-outs' = SUM ( StockRule[Stockout Start] )
+	measure 'Stock-outs' = SUM ( 'Stock Snapshot'[Stockout Start] )
 		formatString: #,0
 		displayFolder: 4 Stock-outs
 		lineageTag: 83afb932-0011-5fcf-b03a-432cd13d1117
 
 	/// Stock-outs that had a reorder flag 5 to 7 days before, early enough to order and receive the stock.
-	measure 'Stock-outs Flagged in Time' = SUM ( StockRule[Flagged in Time Flag] )
+	measure 'Stock-outs Flagged in Time' = SUM ( 'Stock Snapshot'[Flagged in Time Flag] )
 		formatString: #,0
 		displayFolder: 4 Stock-outs
 		lineageTag: 90d105d8-69c2-5ceb-be7f-7077dfcd23e1

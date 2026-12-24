@@ -23,11 +23,11 @@
                       "Entity": "Status"
                     }
                   },
-                  "Property": "status"
+                  "Property": "Status"
                 }
               },
-              "queryRef": "Status.status",
-              "nativeQueryRef": "status"
+              "queryRef": "Status.Status",
+              "nativeQueryRef": "Status"
             }
           ]
         },
@@ -60,7 +60,7 @@
                     "Entity": "Status"
                   }
                 },
-                "Property": "status"
+                "Property": "Status"
               }
             },
             "direction": "Ascending"
@@ -189,7 +189,7 @@
                             "Entity": "Status"
                           }
                         },
-                        "Property": "status"
+                        "Property": "Status"
                       }
                     },
                     "Right": {
@@ -230,7 +230,7 @@
                             "Entity": "Status"
                           }
                         },
-                        "Property": "status"
+                        "Property": "Status"
                       }
                     },
                     "Right": {
@@ -271,7 +271,7 @@
                             "Entity": "Status"
                           }
                         },
-                        "Property": "status"
+                        "Property": "Status"
                       }
                     },
                     "Right": {
@@ -312,7 +312,7 @@
                             "Entity": "Status"
                           }
                         },
-                        "Property": "status"
+                        "Property": "Status"
                       }
                     },
                     "Right": {
@@ -353,7 +353,7 @@
                             "Entity": "Status"
                           }
                         },
-                        "Property": "status"
+                        "Property": "Status"
                       }
                     },
                     "Right": {
