@@ -61,7 +61,7 @@ The sales come from a public file. The stock, deliveries, unit costs and lead ti
 | **Materialized view** | A saved query whose result is stored like a table. `forecast` and `stock_rule` are materialized views, rebuilt on every run. |
 | **Window function** | A SQL calculation over a sliding set of rows, like "the last 28 days of this shelf". The forecast uses one. |
 | **Grain** | What one row of a table stands for. Every table here except `item` has the grain "one shelf on one day". |
-| **Fact table, dimension table** | The fact tables are the big tables you add up: `Sales` (one row per sale-day) and `Stock Snapshot` (the stock counted at closing) in Power BI. Dimension tables are small lookup tables you filter by: `Date`, `Store`, `Item`, `Status`, `Speed`. A snapshot is a count of a moment, so you read the last day, you never add stock across days. |
+| **Fact table, dimension table** | The fact tables are the big tables you add up: `Sales` (one row per sale-day) and `Stock Snapshot` (the stock counted at closing) in Power BI. Dimension tables are small lookup tables you filter by: `Date`, `Store`, `Item`, `Status`. A snapshot is a count of a moment, so you read the last day, you never add stock across days. |
 | **Star schema** | Fact tables in the middle with dimension tables around them, like a star. The standard shape for Power BI. Here two facts share three dimensions. See [star-schema.drawio.svg](star-schema.drawio.svg). |
 | **Python, pandas** | Python is a programming language. pandas is its library for tables. `pipeline.py` and the notebook use them. |
 | **Notebook** | `analysis/analysis.ipynb`, a file that mixes code, its output and notes. It computes the numbers in the README. |
@@ -188,7 +188,7 @@ These are in [`powerbi/06-checks.md`](../powerbi/06-checks.md), each with its SQ
 | **4,434 empty shelf days, 567 in 2017** | Days a shelf closed empty. | Count of rows with on hand = 0. | notebook cell 22 |
 | **11 empty days, 9,494 units** | Store 1, item 15, 1 Jun to 31 Aug 2017 (page 2 of the report). | Count of empty days and sum of units sold for that shelf and those days. | notebook cell 22 |
 | **2,842,562 slow stock value** (31 Dec) | The money in slow stock that day. | Sum of stock value with status Overstock. | notebook cell 9 |
-| **Date 1,826, Store 10, Item 50, Status 5, Speed 4** | Rows in each Power BI dimension table. | One per day, store, item, status word and speed. | `powerbi/06-checks.md`, `powerbi/02-model.md` |
+| **Date 1,826, Store 10, Item 50, Status 5** | Rows in each Power BI dimension table. | One per day, store, item and status word. | `powerbi/06-checks.md`, `powerbi/02-model.md` |
 
 Things that can look wrong but are not:
 
@@ -210,7 +210,7 @@ Things that can look wrong but are not:
 | **913,000** (four times) | data-flow.svg | Rows in `sales`, `stock`, `forecast` and `stock_rule`, counted after the Airflow run of 6 October 2026. |
 | **7am Cairo** | data-flow.svg, how-it-works.svg | When the DAG runs and the email goes out. |
 | **1 to 4** | data-flow.svg | The four columns: load, forecast, rules and the outputs (email, report, notebook). The Airflow tasks are drawn below them. |
-| **913,000, 913,000, 1,826, 10, 50, 5, 4 rows** | star-schema.drawio.svg | Rows in `Sales`, `Stock Snapshot`, `Date`, `Store`, `Item`, `Status` and `Speed` in Power BI. Only `Date` is made in DAX inside Power BI; the others come from the views of `sql/04_model.sql`. |
+| **913,000, 913,000, 1,826, 10, 50, 5 rows** | star-schema.drawio.svg | Rows in `Sales`, `Stock Snapshot`, `Date`, `Store`, `Item` and `Status` in Power BI. Only `Date` is made in DAX inside Power BI; the others come from the views of `sql/04_model.sql`. |
 | **1 to \*** | star-schema.drawio.svg | One row of a small table links to many fact rows: one store has many shelf-days. |
 | **01 to 05** | how-it-works.svg | The five steps: load, forecast, rules, alert, report. Airflow runs 1 to 4; Power BI is the fifth. |
 | **28 days of sales** | how-it-works.svg | The forecast window. |

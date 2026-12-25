@@ -19,8 +19,8 @@ the numbers, take the page images. It points to the other files:
 
 | File | What it holds |
 |---|---|
-| [`01-power-query.md`](01-power-query.md) | Six queries on the local warehouse, one per table, and the stock-out flags |
-| [`02-model.md`](02-model.md) | Eight tables: two facts (`Sales`, `Stock Snapshot`), five dimensions, `_Measures`; grain of each, eight relationships, the second-fact check, hidden columns, sort, display folders, with the reason for each |
+| [`01-power-query.md`](01-power-query.md) | Five queries on the local warehouse, one per table, and the stock-out flags |
+| [`02-model.md`](02-model.md) | Seven tables: two facts (`Sales`, `Stock Snapshot`), four dimensions, `_Measures`; grain of each, seven relationships, the second-fact check, hidden columns, sort, display folders, with the reason for each |
 | [`03-measures.dax`](03-measures.dax) | The `_Measures` table and its 18 measures, grouped by folder |
 | [`04-pages.md`](04-pages.md) | Three pages: visuals, fields, saved view |
 | [`05-theme.json`](05-theme.json) | The theme of the report (View > Themes > Browse for themes) |

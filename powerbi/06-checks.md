@@ -96,7 +96,6 @@ Also in [`numbers.json`](numbers.json) (`python analysis/baseline.py --counts`).
 | Item | 50 |
 | Store | 10 |
 | Status | 5 |
-| Speed | 4 |
 | Date | 1,826 (1 Jan 2013 to 31 Dec 2017) |
 
 ## Page 1 headline cards that ignore the Day slicer

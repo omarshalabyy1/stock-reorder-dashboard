@@ -10,7 +10,7 @@
     "tabOrder": 5
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "donutChart",
     "query": {
       "queryState": {
         "Category": {
@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Speed"
+                      "Entity": "Status"
                     }
                   },
                   "Property": "Speed"
                 }
               },
-              "queryRef": "Speed.Speed",
+              "queryRef": "Status.Speed",
               "nativeQueryRef": "Speed"
             }
           ]
@@ -57,7 +57,7 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Speed"
+                    "Entity": "Status"
                   }
                 },
                 "Property": "Speed"
@@ -101,60 +101,20 @@
           }
         }
       ],
-      "categoryAxis": [
-        {
-          "properties": {
-            "showAxisTitle": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "valueAxis": [
-        {
-          "properties": {
-            "showAxisTitle": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "gridlineShow": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
       "legend": [
         {
           "properties": {
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
             "position": {
               "expr": {
                 "Literal": {
-                  "Value": "'Top'"
+                  "Value": "'Right'"
                 }
               }
             }
@@ -186,7 +146,7 @@
                       "Column": {
                         "Expression": {
                           "SourceRef": {
-                            "Entity": "Speed"
+                            "Entity": "Status"
                           }
                         },
                         "Property": "Speed"
@@ -227,7 +187,7 @@
                       "Column": {
                         "Expression": {
                           "SourceRef": {
-                            "Entity": "Speed"
+                            "Entity": "Status"
                           }
                         },
                         "Property": "Speed"
@@ -268,7 +228,7 @@
                       "Column": {
                         "Expression": {
                           "SourceRef": {
-                            "Entity": "Speed"
+                            "Entity": "Status"
                           }
                         },
                         "Property": "Speed"
@@ -366,7 +326,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bars: stock value at cost for fast, slow and dead items on the day picked'"
+                  "Value": "'Donut chart: stock value at cost for fast, slow and dead items on the day picked'"
                 }
               }
             }
@@ -384,7 +344,7 @@
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "Speed"
+                "Entity": "Status"
               }
             },
             "Property": "Speed"
@@ -396,7 +356,7 @@
           "From": [
             {
               "Name": "s",
-              "Entity": "Speed",
+              "Entity": "Status",
               "Type": 0
             }
           ],

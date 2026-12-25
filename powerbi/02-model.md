@@ -1,10 +1,10 @@
 # 2. The model
 
-Two business processes, two fact tables, five small dimensions. It is written as TMDL in
+Two business processes, two fact tables, four small dimensions. A star: every dimension is one relationship from the facts that use it. It is written as TMDL in
 `stock-reorder.SemanticModel/definition/`; open **Model view** (third icon on the left) to see it, laid out as the diagram below
 (`diagramLayout.json`: facts in the middle, dimensions around them).
 
-![Semantic model: two fact tables in the middle, five dimension tables around them, 8 relationships](../docs/star-schema.drawio.svg)
+![Semantic model: two fact tables in the middle, four dimension tables around them, 7 relationships](../docs/star-schema.drawio.svg)
 
 The diagram and `diagramLayout.json` are drawn from the TMDL files by `python powerbi/diagram.py`; the editable draw.io source is
 inside `docs/star-schema.drawio.svg` ([app.diagrams.net](https://app.diagrams.net)).
@@ -17,8 +17,7 @@ inside `docs/star-schema.drawio.svg` ([app.diagrams.net](https://app.diagrams.ne
 | `Stock Snapshot` | Fact, periodic snapshot | The stock of a shelf at closing: one row per **day, store and item**, with the verdict the reorder rules (`sql/03_rules.sql`) gave it that day. `On Hand` and `On Order` are balances: the measures read the closing balance of the last day in view, never a sum across days. | 913,000 |
 | `Item` | Dimension | One row per **item**: its number, unit cost and delivery days (the items file). | 50 |
 | `Store` | Dimension | One row per **store**: its number. The source holds nothing else about a store. | 10 |
-| `Status` | Dimension | One row per **verdict** of the reorder rule, most urgent first. | 5 |
-| `Speed` | Dimension | One row per **speed** the verdicts roll up to (Fast, Slow, Dead, Empty). | 4 |
+| `Status` | Dimension | One row per **verdict** of the reorder rule, most urgent first, with the speed it rolls up to (Fast, Slow, Dead, Empty) as a column. | 5 |
 | `Date` | Dimension | One row per **calendar day**, 2013-01-01 to 2017-12-31, no gaps. The one date table both facts share. | 1,826 |
 | `_Measures` | Measures | Holds the 18 measures only (one hidden placeholder column). | 0 |
 
@@ -27,7 +26,7 @@ the input files in DuckDB). Table view in Desktop must show the same numbers (`0
 
 Why every table is in the model: `Sales` feeds Units Sold; `Stock Snapshot` feeds the reorder list, the one-shelf chart and the
 stock value; `Date`, `Store` and `Item` are the slicers and axes of both facts (and `Item` prices the stock); `Status` is the bar
-on page 1 and the filter of Slow Stock Value; `Speed` is the bar on page 3. There is no table without a measure or visual on it.
+on page 1, the filter of Slow Stock Value and, through its `Speed` column, the donut on page 3. There is no table without a measure or visual on it.
 
 ## Relationships
 
@@ -43,12 +42,11 @@ no ambiguous path: the two facts are never related to each other, they share `Da
 | `Stock Snapshot`[Store Key] | `Store`[Store Key] | many to one | single | yes |
 | `Stock Snapshot`[Item Key] | `Item`[Item Key] | many to one | single | yes |
 | `Stock Snapshot`[Status Key] | `Status`[Status Key] | many to one | single | yes |
-| `Status`[Speed Key] | `Speed`[Speed Key] | many to one | single | yes |
 
 Keys: `Date` is the date itself (a date is its own whole-number key and the model needs the date column to mark the table).
 `Store` and `Item` use the source's own whole numbers (1 to 10, 1 to 50): they are stable, there is no history to track, so a
-second surrogate number would only repeat them. `Status` and `Speed` have small surrogate keys in the order the report shows
-them, which is also their sort order. Every fact row has a parent in every dimension, so no Unknown member (key -1) is needed:
+second surrogate number would only repeat them. `Status` has a small surrogate key in the order the report shows the verdicts, and a second hidden number
+(`Speed Key`) that only sorts `Speed`. Every fact row has a parent in every dimension, so no Unknown member (key -1) is needed:
 the load stops if a day has no sales row, `sql/01_tables.sql` refuses an item missing from the items file, and the store list is
 built from the sales rows.
 
@@ -74,14 +72,14 @@ What I checked before choosing two facts, not one and not three:
 
 The source holds no hierarchy: an item is a number with a cost and a delivery time, a store is a number. Nothing was invented
 (no categories, no regions). The one real two-level grouping is the owner's own, already in the report: five verdicts roll up to
-four speeds. It is normalized into `Status` > `Speed`: two hops from the fact, keys hidden, `Speed` has 4 rows. The words come
-from `sql/03_rules.sql` (`sql/04_model.sql` holds the two lookup lists). `Dead` never occurs in this data but stays, so the charts
+four speeds. Both levels sit in the one `Status` dimension, one hop from the fact: the `Status` query joins the two lookup views of
+`sql/04_model.sql` (the warehouse keeps them apart). The words come from `sql/03_rules.sql`. `Dead` never occurs in this data but stays, so the charts
 keep the same words and colours if it ever does.
 
 ## Where the tables come from
 
 Power BI reads one view per table from the warehouse (`sql/04_model.sql`, rebuilt by the `rules` step of the daily run):
-`fact_sales`, `fact_stock`, `dim_item`, `dim_store`, `dim_status`, `dim_speed`. Only `Date` is made in DAX:
+`fact_sales`, `fact_stock`, `dim_item`, `dim_store` and, joined into one `Status` table, `dim_status` and `dim_speed`. Only `Date` is made in DAX:
 
 ```dax
 Date =
@@ -103,8 +101,7 @@ date/time is off. Stock value is not stored: `Stock Value` multiplies `On Hand` 
 913,000 rows in each fact. Columns are whole numbers and dates only, apart from three decimals (`Safety Stock Qty`,
 `Reorder Point Qty`, `Days of Cover`): `Sales` has 4 columns and `Stock Snapshot` 12. Dropped from the old 16-column table because
 no measure or visual used them or because they could be computed: `Daily Demand`, `Daily Units Received`, `Stock Value Amount`
-(now `Unit Cost` x `On Hand`), and `Daily Units Sold` moved to `Sales`. The trade-off: more tables mean one more hop for status
-(`Stock Snapshot` > `Status` > `Speed`) and two scans of 913,000 rows instead of one; no refresh timing was measured, so no speed
+(now `Unit Cost` x `On Hand`), and `Daily Units Sold` moved to `Sales`. The trade-off: two scans of 913,000 rows instead of one; no refresh timing was measured, so no speed
 claim is made.
 
 ## Hidden columns
@@ -121,7 +118,7 @@ description (Model view tooltips).
 |---|---|---|
 | `Date[Month]` | `Date[Month Number]` | Months run Jan 2013 to Dec 2017, not alphabetically |
 | `Status[Status]` | `Status[Status Key]` | Out of stock first, then Reorder, OK, Overstock, Dead |
-| `Speed[Speed]` | `Speed[Speed Key]` | Fast, Slow, Dead, Empty |
+| `Status[Speed]` | `Status[Speed Key]` | Fast, Slow, Dead, Empty |
 
 Whole numbers use `#,0`, `Days of Cover` `0.0`, `Unit Cost` `$#,0.00`, the date `d mmm yyyy`; store and item numbers are plain.
 
@@ -141,10 +138,10 @@ Whole numbers use `#,0`, `Days of Cover` `0.0`, `Unit Cost` `$#,0.00`, the date 
 | `StockRule` (913,000 rows, sales and stock and verdict mixed) | `Sales` + `Stock Snapshot` | Two processes, two grains of meaning (M1, M2) |
 | `Item` (one column) | `Item` with number, unit cost, lead days | Real attributes from the items file; the cost prices the stock |
 | `Store` (DAX `DISTINCT` of the fact) | `Store` from the warehouse | A conformed dimension must not be derived from one fact |
-| `Status` with `Speed` as a column, DAX `DATATABLE` | `Status` > `Speed`, from the warehouse | M4/M7, and one source of truth for the words |
+| `Status` with `Speed` as a column, DAX `DATATABLE` | `Status` with `Speed` as a column, from the warehouse | One source of truth for the words |
 | Text `status` as the fact's foreign key | `Status Key` (whole number) | M8 |
 | `Date` built from `StockRule[date]` | `Date` built from `Sales[Date]` | The fact it comes from was split |
-| 4 relationships | 8 | Two facts share three dimensions |
+| 4 relationships | 7 | Two facts share three dimensions |
 | 8 of 25 columns described | every table, column and measure described | M11 |
 
 Three measures behave differently above the day level, on purpose: `Stock On Hand`, `Reorder Point` and `Safety Stock` now read the

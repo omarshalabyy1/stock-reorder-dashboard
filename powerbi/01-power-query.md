@@ -7,10 +7,10 @@ The report reads the local warehouse: PostgreSQL on port 5447, database `stock`,
 Why `127.0.0.1` and not `localhost`: Docker binds the warehouse to `127.0.0.1` only, and on
 Windows `localhost` can resolve to the IPv6 address first, where nothing listens.
 
-Six queries load, one per table. Each one selects from a **view of `sql/04_model.sql`** (`rules` step of the daily run), so a
+Five queries load, one per table. Each one selects from the **views of `sql/04_model.sql`** (`rules` step of the daily run), so a
 table's columns are written once, in SQL, and the keys are already whole numbers. The queries are already in the model
 (`stock-reorder.SemanticModel/definition/tables/`). To read or change one: **Home > Transform data**, then **Advanced editor**.
-The seventh table, `Date`, is a DAX table (`02-model.md`).
+The sixth table, `Date`, is a DAX table (`02-model.md`).
 
 | Query (table) | Warehouse view | Columns | Rows |
 |---|---|---|---|
@@ -18,8 +18,7 @@ The seventh table, `Date`, is a DAX table (`02-model.md`).
 | `Stock Snapshot` | `fact_stock` | date, store_key, item_key, status_key, on_hand, on_order, safety_stock, reorder_point, days_of_cover, order_qty, stockout_start, flagged_in_time | 913,000 |
 | `Item` | `dim_item` | item_key, item_number, unit_cost, lead_days | 50 |
 | `Store` | `dim_store` | store_key, store_number | 10 |
-| `Status` | `dim_status` | status_key, status, speed_key | 5 |
-| `Speed` | `dim_speed` | speed_key, speed | 4 |
+| `Status` | `dim_status` joined to `dim_speed` | status_key, status, speed_key, speed | 5 |
 
 Why a SQL query in each source (`[Query = "SELECT ... FROM fact_sales"]`): the query names every column, so the column order and
 set never change when the warehouse does, and `fact_stock` reads the materialized view `stock_rule`, which Power BI's PostgreSQL

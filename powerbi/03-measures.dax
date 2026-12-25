@@ -128,7 +128,7 @@ Slow Stock Value =
 Slow Stock Share =
 VAR SlowValue = [Slow Stock Value]
 VAR AllValue =
-    CALCULATE ( [Stock Value], REMOVEFILTERS ( Status ), REMOVEFILTERS ( Speed ) )
+    CALCULATE ( [Stock Value], REMOVEFILTERS ( Status ) )
 RETURN
     DIVIDE ( SlowValue, AllValue )
 

@@ -18,8 +18,8 @@ the page images. A **Check** line is a number to verify before going on; if it i
 5. Close other heavy programs (the model holds two tables of 913,000 rows), then open `powerbi/stock-reorder.pbip` in Power BI Desktop.
    Answer the first-connection questions of `01-power-query.md` (Database user and `DB_PASSWORD`, no encryption, **Run** each
    native query, six in all), then **Home > Refresh** (about half a minute).
-   **Check** in Table view: Sales 913,000 · Stock Snapshot 913,000 · Item 50 · Store 10 · Status 5 · Speed 4 · Date 1,826 (`numbers.json`).
-   Open **Model view**: the two facts in the middle, eight relationships, no line left unconnected.
+   **Check** in Table view: Sales 913,000 · Stock Snapshot 913,000 · Item 50 · Store 10 · Status 5 · Date 1,826 (`numbers.json`).
+   Open **Model view**: the two facts in the middle, seven relationships, no line left unconnected.
 6. **Check**, on page 2: clear the Store, Item and Days slicers, then Units sold shows 47,514,528 and Days the shelf closed
    empty 4,434. Put the slicers back (Store 1, Item 15, Days 1 Jun 2017 to 31 Aug 2017) and the cards show
    11 · 9,494 · 10 · 6. Save.

@@ -2,6 +2,31 @@ table _Measures
 	lineageTag: ae934647-b280-5a46-a24d-a37abb16b732
 
 	/// Placeholder column: a table needs one; hidden. The table holds measures only.
+	/// Stock on hand (dark) and on order (light) against the reorder point (red mark), on one scale for the list.
+	measure 'Stock Bar SVG' =
+			VAR _hand = SUM ( 'Stock Snapshot'[On Hand] )
+			VAR _order = SUM ( 'Stock Snapshot'[On Order] )
+			VAR _point = SUM ( 'Stock Snapshot'[Reorder Point Qty] )
+			VAR _top = CALCULATE ( MAXX ( 'Stock Snapshot', MAX ( 'Stock Snapshot'[On Hand] + 'Stock Snapshot'[On Order], 'Stock Snapshot'[Reorder Point Qty] ) ), ALLSELECTED (), 'Stock Snapshot'[Order Qty] > 0 )
+			VAR _a = ROUND ( 290 * DIVIDE ( _hand, _top ), 0 )
+			VAR _b = ROUND ( 290 * DIVIDE ( _order, _top ), 0 )
+			VAR _p = ROUND ( 290 * DIVIDE ( _point, _top ), 0 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _point ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='16' viewBox='0 0 300 16'><rect x='0' y='3' width='295' height='10' rx='3' fill='%23E5E7EB'/><rect x='0' y='3' width='" & _a & "' height='10' fill='%230E1630'/><rect x='" & _a & "' y='3' width='" & _b & "' height='10' fill='%2393B4F8'/><rect x='" & _p & "' y='0' width='3' height='16' fill='%23C2410C'/></svg>"
+			    )
+		dataCategory: ImageUrl
+		displayFolder: SVG
+		lineageTag: 765cf467-0ab0-514d-a497-9606d7b24b65
+
+	/// Average slow stock of all items with slow stock: the dashed line on the item chart.
+	measure 'Average Slow Item' =
+			CALCULATE ( AVERAGEX ( VALUES ( 'Item'[Item Number] ), [Slow Stock Value] ), REMOVEFILTERS ( 'Item'[Item Number] ) )
+		formatString: \$#,0
+		displayFolder: Analytics
+		lineageTag: 405dffa1-f496-5bb1-ba69-f0bf8741fc29
+
 	column Column1
 		dataType: string
 		isHidden
@@ -141,8 +166,7 @@ table _Measures
 			VAR AllValue =
 			    CALCULATE (
 			        [Stock Value],
-			        REMOVEFILTERS ( 'Status' ),
-			        REMOVEFILTERS ( 'Speed' )
+			        REMOVEFILTERS ( 'Status' )
 			    )
 			RETURN
 			    DIVIDE ( SlowValue, AllValue )

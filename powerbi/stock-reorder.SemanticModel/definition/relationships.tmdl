@@ -25,7 +25,3 @@ relationship f40302c4-9f64-5e8a-89ca-b3b9f38a3808
 relationship fb707e91-930c-5cff-9452-6ab677a75a2d
 	fromColumn: 'Stock Snapshot'.'Status Key'
 	toColumn: Status.'Status Key'
-
-relationship b6582ae0-8e1d-5802-8349-d7e2711fbe65
-	fromColumn: Status.'Speed Key'
-	toColumn: Speed.'Speed Key'

@@ -119,6 +119,21 @@
               "queryRef": "Stock Snapshot.Order Qty",
               "nativeQueryRef": "Order Qty",
               "displayName": "Order"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Stock Bar SVG"
+                }
+              },
+              "queryRef": "_Measures.Stock Bar SVG",
+              "nativeQueryRef": "Stock Bar SVG",
+              "displayName": "On hand, on order, reorder point"
             }
           ]
         }
@@ -267,6 +282,20 @@
               "expr": {
                 "Literal": {
                   "Value": "3D"
+                }
+              }
+            },
+            "imageHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "16D"
+                }
+              }
+            },
+            "imageWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "290D"
                 }
               }
             }

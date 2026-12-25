@@ -1,4 +1,4 @@
-/// Dimension: the five verdicts of the reorder rule (sql/03_rules.sql), most urgent first. Each rolls up to one speed.
+/// Dimension: the five verdicts of the reorder rule (sql/03_rules.sql), most urgent first, each with its speed (Fast, Slow, Dead, Empty).
 table Status
 	lineageTag: 99f1caa4-654f-52d8-86ed-c9cbd49a0e39
 
@@ -20,7 +20,7 @@ table Status
 		sourceColumn: status
 		sortByColumn: 'Status Key'
 
-	/// The speed this status rolls up to (key to Speed).
+	/// Sort order of Speed.
 	column 'Speed Key'
 		dataType: int64
 		isHidden
@@ -29,11 +29,19 @@ table Status
 		summarizeBy: none
 		sourceColumn: speed_key
 
+	/// Fast = Reorder or OK, Slow = more than 30 days of cover, Dead = stock with no sales in the forecast window, Empty = nothing on the shelf (no stock value).
+	column Speed
+		dataType: string
+		lineageTag: 266070b9-0196-5a38-8eff-8329fffb555d
+		summarizeBy: none
+		sourceColumn: speed
+		sortByColumn: 'Speed Key'
+
 	partition Status = m
 		mode: import
 		source =
 				let
-				    Source = PostgreSQL.Database("127.0.0.1:5447", "stock", [Query = "SELECT status_key, status, speed_key FROM dim_status"]),
-				    ChangedTypes = Table.TransformColumnTypes(Source, {{"status_key", Int64.Type}, {"status", type text}, {"speed_key", Int64.Type}})
+				    Source = PostgreSQL.Database("127.0.0.1:5447", "stock", [Query = "SELECT s.status_key, s.status, s.speed_key, p.speed FROM dim_status s JOIN dim_speed p ON p.speed_key = s.speed_key"]),
+				    ChangedTypes = Table.TransformColumnTypes(Source, {{"status_key", Int64.Type}, {"status", type text}, {"speed_key", Int64.Type}, {"speed", type text}})
 				in
 				    ChangedTypes

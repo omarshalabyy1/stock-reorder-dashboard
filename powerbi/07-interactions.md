@@ -22,7 +22,7 @@ of each bar.
 | Level | Filter | Why |
 |---|---|---|
 | Visual: page 1 table | `Order Qty` is greater than 0 | The table is the reorder list: only shelves with something to order |
-| Visual: speed bars (page 3) | `Speed[Speed]` is not "Empty" | Empty shelves hold no stock value; the chart shows fast, slow, dead |
+| Visual: speed bars (page 3) | `Status[Speed]` is not "Empty" | Empty shelves hold no stock value; the chart shows fast, slow, dead |
 | Visual: top slow items (page 3) | `Item[Item Number]` Top 15 by Slow Stock Value | Fifteen columns stay readable; the rest are in the card total |
 | Page and report | none | Each page's slicers do the filtering, visibly |
 

@@ -23,9 +23,9 @@ TYPES = {"int64": "int", "string": "text", "dateTime": "date", "double": "decima
 FONT = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 13)
 BOLD = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 14)
 FACTS = ("Sales", "Stock Snapshot")
-# top-left corner of every table: Date on top, the facts side by side in the middle, Store and Item under them, Status and Speed on the right
+# top-left corner of every table: Date on top, the facts side by side in the middle, Store and Item under them, Status on the right
 POS = {"Date": (595, 90), "Sales": (150, 330), "Stock Snapshot": (810, 330), "Store": (270, 600), "Item": (905, 700),
-       "Status": (1380, 330), "Speed": (1380, 540), "_Measures": (1380, 700)}
+       "Status": (1380, 330), "_Measures": (1380, 700)}
 ROWS = json.loads((ROOT / "powerbi" / "numbers.json").read_text(encoding="utf-8"))  # table name -> row count
 
 
@@ -135,7 +135,7 @@ def write_diagram(tables, rels, out):
           f'tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="{width}" pageHeight="{height}" math="0" shadow="0">'
           f'<root><mxCell id="0"/><mxCell id="1" parent="0"/>{"".join(cells)}</root></mxGraphModel></diagram></mxfile>')
     text = (f'<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" '
-            f'aria-label="Semantic model of the stock reorder report: two fact tables, Sales and Stock Snapshot, share the Date, Store and Item dimensions; Stock Snapshot also has Status, which rolls up to Speed" '
+            f'aria-label="Semantic model of the stock reorder report: two fact tables, Sales and Stock Snapshot, share the Date, Store and Item dimensions; Stock Snapshot also has Status" '
             f'content="{html.escape(mx, quote=True)}"><rect width="{width}" height="{height}" fill="#FFFFFF"/>'
             f'<text x="40" y="40" font-family="Segoe UI" font-size="26" font-weight="bold" fill="{INK}">{html.escape(title)}</text>'
             f'<text x="40" y="68" font-family="Segoe UI" font-size="13" fill="{MUTED}">{html.escape(key)}</text>{"".join(svg)}</svg>')

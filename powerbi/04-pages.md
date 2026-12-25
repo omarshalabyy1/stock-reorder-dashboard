@@ -44,7 +44,7 @@ The red dots sit on the days the shelf was on the reorder list; the shelf emptie
 |---|---|---|
 | Slicers Day (single, dropdown), Store | `Date[Date]`, `Store[Store Number]` | header |
 | 3 KPI cards | Stock Value ("Stock value at cost"), Slow Stock Value ("Cash in slow items", red), Slow Stock Share ("Share in slow items", red) | on the day picked |
-| Bars "Stock value by speed: fast, slow, dead" | `Speed[Speed]`; Stock Value | Empty filtered out; Fast blue, Slow red, Dead slate |
+| Bars "Stock value by speed: fast, slow, dead" | `Status[Speed]`; Stock Value | Empty filtered out; Fast blue, Slow red, Dead slate |
 | Columns "Which items hold the most slow stock?" | `Item[Item Number]`; Slow Stock Value | Top N 15 by Slow Stock Value |
 | Smooth line "How much of my stock is slow at each month end?" | `Date[Month]`; Slow Stock Share | the Day slicer does not filter it |
 

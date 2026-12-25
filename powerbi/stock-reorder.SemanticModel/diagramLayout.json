@@ -63,28 +63,15 @@
         {
           "location": {
             "x": 1269.6,
-            "y": 810.0
-          },
-          "nodeIndex": "Speed",
-          "nodeLineageTag": "a457121b-abd3-58b6-bbc6-26f3a78a3369",
-          "size": {
-            "height": 116,
-            "width": 234
-          },
-          "zIndex": 5
-        },
-        {
-          "location": {
-            "x": 1269.6,
             "y": 495.0
           },
           "nodeIndex": "Status",
           "nodeLineageTag": "99f1caa4-654f-52d8-86ed-c9cbd49a0e39",
           "size": {
-            "height": 142,
+            "height": 168,
             "width": 234
           },
-          "zIndex": 6
+          "zIndex": 5
         },
         {
           "location": {
@@ -97,7 +84,7 @@
             "height": 376,
             "width": 234
           },
-          "zIndex": 7
+          "zIndex": 6
         },
         {
           "location": {
@@ -110,7 +97,7 @@
             "height": 116,
             "width": 234
           },
-          "zIndex": 8
+          "zIndex": 7
         }
       ],
       "name": "All tables",

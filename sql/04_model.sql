@@ -4,7 +4,7 @@
 --   fact_sales   one row per day, store and item: units sold            (transaction fact)
 --   fact_stock   one row per day, store and item: the stock at closing and the judgment the rules
 --                (03_rules.sql) gave it that day                        (periodic snapshot fact)
---   dim_item, dim_store, dim_status > dim_speed
+--   dim_item, dim_store, dim_status (Power BI joins dim_speed into it: one Status table, a star)
 --
 -- The keys are the source's own whole numbers (store, item); status and speed get a small key in the order
 -- the report shows them. Every fact row has a parent in every dimension: the load stops a day without

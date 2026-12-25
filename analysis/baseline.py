@@ -152,7 +152,7 @@ if __name__ == "__main__":
         con = build(["02_forecast.sql", "03_rules.sql", "04_model.sql"])
         if "--counts" in sys.argv:
             names = {"Sales": "fact_sales", "Stock Snapshot": "fact_stock", "Item": "dim_item", "Store": "dim_store",
-                     "Status": "dim_status", "Speed": "dim_speed"}
+                     "Status": "dim_status"}
             counts = {model: one(con, f"SELECT count(*) FROM {view}") for model, view in names.items()}
             counts["Date"] = one(con, "SELECT count(DISTINCT date) FROM fact_sales")  # the Date table is made in DAX: one row per day
             NUMBERS.write_text(json.dumps(counts, indent=2), encoding="utf-8")
