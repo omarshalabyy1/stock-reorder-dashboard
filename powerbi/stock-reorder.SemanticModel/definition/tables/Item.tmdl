@@ -1,0 +1,46 @@
+/// Dimension: one row per item (50). The items file of the client; the unit cost prices the stock, the delivery time sets the reorder point.
+table Item
+	lineageTag: 5c4bcfb7-0c62-5582-9300-70815466056c
+
+	/// Key of the item: the item's number in the source.
+	column 'Item Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 4e12a522-8369-5937-8e14-c9abe87170d8
+		summarizeBy: none
+		sourceColumn: item_key
+
+	/// The item's number in the client's files (1 to 50). The source has no item names or groups.
+	column 'Item Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: 77d25d47-9334-59b3-ba69-a1a149364d1e
+		summarizeBy: none
+		sourceColumn: item_number
+
+	/// Cost of one unit; stock value is units on hand x this cost.
+	column 'Unit Cost'
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: f09e6d09-1f55-51b0-8f94-d6298214c15d
+		summarizeBy: none
+		sourceColumn: unit_cost
+
+	/// Days the supplier takes to deliver after an order (4 for every item in the demo).
+	column 'Lead Days'
+		dataType: int64
+		formatString: 0
+		lineageTag: e4b9048d-f7ee-56a1-928a-3d7ce595bdfd
+		summarizeBy: none
+		sourceColumn: lead_days
+
+	partition Item = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("127.0.0.1:5447", "stock", [Query = "SELECT item_key, item_number, unit_cost, lead_days FROM dim_item"]),
+				    ChangedTypes = Table.TransformColumnTypes(Source, {{"item_key", Int64.Type}, {"item_number", Int64.Type}, {"unit_cost", Currency.Type}, {"lead_days", Int64.Type}})
+				in
+				    ChangedTypes

@@ -1,0 +1,48 @@
+/// Dimension, the one date table both facts share: one row per calendar day from the first to the last day of sales (1,826 days), no gaps.
+table Date
+	dataCategory: Time
+	lineageTag: 2445d79c-6f5c-5705-a398-51a05c07c7df
+
+	/// The calendar day: key to Sales and Stock Snapshot, the Day slicer and the date axes.
+	column Date
+		type: calculatedTableColumn
+		dataType: dateTime
+		isKey
+		formatString: d mmm yyyy
+		lineageTag: a920b94d-2110-59b1-8d52-b6758132babc
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	/// Month and year of the day, for example Jul 2017. Sorted by Month Number.
+	column Month
+		type: calculatedTableColumn
+		dataType: string
+		lineageTag: 02d97b49-9e57-5101-bad2-61971970ad62
+		summarizeBy: none
+		sourceColumn: [Month]
+		sortByColumn: 'Month Number'
+
+	/// Year x 100 + month (201707): sorts Month in time order.
+	column 'Month Number'
+		type: calculatedTableColumn
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1a853628-49db-516e-8afa-48d3208d21e5
+		summarizeBy: none
+		sourceColumn: [Month Number]
+
+	partition Date = calculated
+		mode: import
+		source =
+				VAR FirstDay =
+				    MIN ( Sales[Date] )
+				VAR LastDay =
+				    MAX ( Sales[Date] )
+				RETURN
+				    ADDCOLUMNS (
+				        CALENDAR ( FirstDay, LastDay ),
+				        "Month", FORMAT ( [Date], "mmm yyyy" ),
+				        "Month Number",
+				            YEAR ( [Date] ) * 100 + MONTH ( [Date] )
+				    )

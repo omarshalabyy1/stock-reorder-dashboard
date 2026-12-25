@@ -1,0 +1,217 @@
+table _Measures
+	lineageTag: ae934647-b280-5a46-a24d-a37abb16b732
+
+	/// Placeholder column: a table needs one; hidden. The table holds measures only.
+	/// Stock on hand (dark) and on order (light) against the reorder point (red mark), on one scale for the list.
+	measure 'Stock Bar SVG' =
+			VAR _hand = SUM ( 'Stock Snapshot'[On Hand] )
+			VAR _order = SUM ( 'Stock Snapshot'[On Order] )
+			VAR _point = SUM ( 'Stock Snapshot'[Reorder Point Qty] )
+			VAR _top = CALCULATE ( MAXX ( 'Stock Snapshot', MAX ( 'Stock Snapshot'[On Hand] + 'Stock Snapshot'[On Order], 'Stock Snapshot'[Reorder Point Qty] ) ), ALLSELECTED (), 'Stock Snapshot'[Order Qty] > 0 )
+			VAR _a = ROUND ( 290 * DIVIDE ( _hand, _top ), 0 )
+			VAR _b = ROUND ( 290 * DIVIDE ( _order, _top ), 0 )
+			VAR _p = ROUND ( 290 * DIVIDE ( _point, _top ), 0 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _point ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='16' viewBox='0 0 300 16'><rect x='0' y='3' width='295' height='10' rx='3' fill='%23E5E7EB'/><rect x='0' y='3' width='" & _a & "' height='10' fill='%230E1630'/><rect x='" & _a & "' y='3' width='" & _b & "' height='10' fill='%2393B4F8'/><rect x='" & _p & "' y='0' width='3' height='16' fill='%23C2410C'/></svg>"
+			    )
+		dataCategory: ImageUrl
+		displayFolder: SVG
+		lineageTag: 765cf467-0ab0-514d-a497-9606d7b24b65
+
+	/// Average slow stock of all items with slow stock: the dashed line on the item chart.
+	measure 'Average Slow Item' =
+			CALCULATE ( AVERAGEX ( VALUES ( 'Item'[Item Number] ), [Slow Stock Value] ), REMOVEFILTERS ( 'Item'[Item Number] ) )
+		formatString: \$#,0
+		displayFolder: Analytics
+		lineageTag: 405dffa1-f496-5bb1-ba69-f0bf8741fc29
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 48a97d13-db02-5a41-bd66-0d15be7ee1c6
+		summarizeBy: none
+		sourceColumn: Column1
+
+	/// The day the page shows: the one picked in the Day slicer, else the last day in view (the month end on a month axis).
+	measure 'Selected Day' = MAX ( 'Date'[Date] )
+		formatString: d mmm yyyy
+		isHidden
+		displayFolder: 1 Reorder list
+		lineageTag: d2ad81c1-c05a-5618-896c-2c4fa7e97785
+
+	/// Shelves (store and item) on the reorder list that day: stock plus orders on the way at or under the reorder point.
+	measure 'Items to Reorder' =
+			VAR Day = [Selected Day]
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( 'Stock Snapshot' ),
+			        'Stock Snapshot'[Order Qty] > 0,
+			        'Date'[Date] = Day
+			    )
+		formatString: #,0
+		displayFolder: 1 Reorder list
+		lineageTag: 27952131-5895-5859-8f72-e89b2f566793
+
+	/// Units the reorder list says to order that day, all shelves together.
+	measure 'Units to Order' =
+			VAR Day = [Selected Day]
+			RETURN
+			    CALCULATE ( SUM ( 'Stock Snapshot'[Order Qty] ), 'Date'[Date] = Day )
+		formatString: #,0
+		displayFolder: 1 Reorder list
+		lineageTag: dabdb746-817b-5315-81c3-ecb0f6d7ab64
+
+	/// Shelves that closed empty that day.
+	measure 'Out of Stock Items' =
+			VAR Day = [Selected Day]
+			VAR EmptyShelves =
+			    CALCULATE (
+			        COUNTROWS ( 'Stock Snapshot' ),
+			        'Stock Snapshot'[On Hand] = 0,
+			        'Date'[Date] = Day
+			    )
+			RETURN
+			    COALESCE ( EmptyShelves, 0 )
+		formatString: #,0
+		displayFolder: 1 Reorder list
+		lineageTag: 1b3cbcda-6e89-55c1-af3a-47fdd74bf70c
+
+	/// Shelves that day (500 with no store picked); split by status in the status chart.
+	measure 'Store Items' =
+			VAR Day = [Selected Day]
+			RETURN
+			    CALCULATE ( COUNTROWS ( 'Stock Snapshot' ), 'Date'[Date] = Day )
+		formatString: #,0
+		displayFolder: 1 Reorder list
+		lineageTag: 768e191b-e557-538d-8934-ff7ee888f3fe
+
+	/// Value of the stock on the shelves at closing that day, at cost.
+	measure 'Stock Value' =
+			VAR Day = [Selected Day]
+			RETURN
+			    CALCULATE (
+			        SUMX (
+			            'Stock Snapshot',
+			            'Stock Snapshot'[On Hand] * RELATED ( 'Item'[Unit Cost] )
+			        ),
+			        'Date'[Date] = Day
+			    )
+		formatString: \$#,0
+		displayFolder: 1 Reorder list
+		lineageTag: ab0e3654-df86-5129-bf76-7940c4c53bee
+
+	/// Units sold over the days in view.
+	measure 'Units Sold' = SUM ( Sales[Units Sold] )
+		formatString: #,0
+		displayFolder: 2 Stock vs reorder point
+		lineageTag: bb541a84-93b1-5bc4-b951-bc98f98c4f13
+
+	/// Days a shelf closed empty, counted per store and item, over the days in view. A stock-out that lasts three days counts three.
+	measure 'Empty Shelf Days' =
+			VAR EmptyRows =
+			    CALCULATE ( COUNTROWS ( 'Stock Snapshot' ), 'Stock Snapshot'[On Hand] = 0 )
+			RETURN
+			    COALESCE ( EmptyRows, 0 )
+		formatString: #,0
+		displayFolder: 2 Stock vs reorder point
+		lineageTag: 171dd254-75c2-5c4b-a13b-fb6c8ccee27e
+
+	/// Stock on the shelf at closing of the last day in view (a balance: never added across days). With one store and item picked, that shelf's line.
+	measure 'Stock On Hand' =
+			CALCULATE (
+			    SUM ( 'Stock Snapshot'[On Hand] ),
+			    LASTDATE ( 'Date'[Date] )
+			)
+		formatString: #,0
+		displayFolder: 2 Stock vs reorder point
+		lineageTag: 4e7694a3-6066-5d74-b61b-039dd7218e1b
+
+	/// The reorder point at the last day in view. With one store and item picked, that shelf's line.
+	measure 'Reorder Point' =
+			CALCULATE (
+			    SUM ( 'Stock Snapshot'[Reorder Point Qty] ),
+			    LASTDATE ( 'Date'[Date] )
+			)
+		formatString: #,0
+		displayFolder: 2 Stock vs reorder point
+		lineageTag: 3355e447-6cf8-5f74-b970-ab9bdead1cfe
+
+	/// The safety stock at the last day in view. With one store and item picked, that shelf's line.
+	measure 'Safety Stock' =
+			CALCULATE (
+			    SUM ( 'Stock Snapshot'[Safety Stock Qty] ),
+			    LASTDATE ( 'Date'[Date] )
+			)
+		formatString: #,0
+		displayFolder: 2 Stock vs reorder point
+		lineageTag: 2869cb6c-e392-5410-a077-7f0087bb0f51
+
+	/// Stock on the days the shelf was on the reorder list, blank on the others: the chart's alert dots.
+	measure 'Stock When Flagged' = CALCULATE ( [Stock On Hand], 'Stock Snapshot'[Order Qty] > 0 )
+		formatString: #,0
+		displayFolder: 2 Stock vs reorder point
+		lineageTag: 1d58c8b1-c747-51d9-9a55-4d1ea6c093df
+
+	/// Stock value that day in slow stock: shelves with more than 30 days of cover.
+	measure 'Slow Stock Value' = CALCULATE ( [Stock Value], 'Status'[Status] = "Overstock" )
+		formatString: \$#,0
+		displayFolder: 3 Slow stock
+		lineageTag: 25a1b439-4cdd-5401-a0cb-080e2217ba71
+
+	/// Share of the day's stock value sitting in slow stock. On a month axis it is the month-end share.
+	measure 'Slow Stock Share' =
+			VAR SlowValue = [Slow Stock Value]
+			VAR AllValue =
+			    CALCULATE (
+			        [Stock Value],
+			        REMOVEFILTERS ( 'Status' )
+			    )
+			RETURN
+			    DIVIDE ( SlowValue, AllValue )
+		formatString: 0.0%
+		displayFolder: 3 Slow stock
+		lineageTag: fe78cf23-efab-5e1c-a2df-dd994b336a62
+
+	/// Share of stock value in slow stock on the last day of the data, whatever day is picked.
+	measure 'Slow Stock Share Latest' =
+			VAR LastDay =
+			    CALCULATE ( MAX ( 'Date'[Date] ), REMOVEFILTERS ( 'Date' ) )
+			RETURN
+			    CALCULATE (
+			        [Slow Stock Share],
+			        REMOVEFILTERS ( 'Date' ),
+			        'Date'[Date] = LastDay
+			    )
+		formatString: 0.0%
+		displayFolder: 3 Slow stock
+		lineageTag: 7980ea0d-194e-5e3a-86d4-8e6d37fbcc1e
+
+	/// Times a shelf ran out: the first empty closing after a day with stock. Counted over the days in view.
+	measure 'Stock-outs' = SUM ( 'Stock Snapshot'[Stockout Start] )
+		formatString: #,0
+		displayFolder: 4 Stock-outs
+		lineageTag: 83afb932-0011-5fcf-b03a-432cd13d1117
+
+	/// Stock-outs that had a reorder flag 5 to 7 days before, early enough to order and receive the stock.
+	measure 'Stock-outs Flagged in Time' = SUM ( 'Stock Snapshot'[Flagged in Time Flag] )
+		formatString: #,0
+		displayFolder: 4 Stock-outs
+		lineageTag: 90d105d8-69c2-5ceb-be7f-7077dfcd23e1
+
+	/// Headline text: stock-outs flagged in time, of all stock-outs.
+	measure 'Flagged in Time Text' =
+			FORMAT ( [Stock-outs Flagged in Time], "#,0" ) & " of "
+			    & FORMAT ( [Stock-outs], "#,0" )
+		formatString: @
+		displayFolder: 4 Stock-outs
+		lineageTag: fa037044-9f2d-5032-85c7-5360f520e5bf
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Column1 = text], {})
+				in
+				    Source

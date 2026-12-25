@@ -1,0 +1,85 @@
+{
+  "client": "Stock reorder",
+  "report": "Reorder report",
+  "report_short": "Reorder report",
+  "tagline": "Reorder report",
+  "layout": "sidebar",
+  "kpi_style": "tiles",
+  "pages": [
+    {
+      "id": "pg01ReorderList",
+      "label": "Reorder list",
+      "icon": "clipboard",
+      "title": "What do I reorder this week?",
+      "sub": "Shelves to order on the day picked, most urgent first.",
+      "kpis": [
+        "clipboard",
+        "package",
+        "warning",
+        "check",
+        "chart-down"
+      ],
+      "rows": [
+        [
+          3,
+          1
+        ]
+      ],
+      "slicers": [
+        170,
+        120
+      ]
+    },
+    {
+      "id": "pg02StockVsReorderPoint",
+      "label": "One shelf",
+      "icon": "search",
+      "title": "Why did this shelf run out?",
+      "sub": "One shelf, day by day: stock against the reorder point and safety stock.",
+      "kpis": [
+        "warning",
+        "cart",
+        "target",
+        "check"
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "slicers": [
+        100,
+        100,
+        250
+      ]
+    },
+    {
+      "id": "pg03SlowStock",
+      "label": "Slow stock",
+      "icon": "coin",
+      "title": "Where is my cash tied up?",
+      "sub": "Stock value by speed, on the day picked.",
+      "kpis": [
+        "money",
+        "coin",
+        "chart-down"
+      ],
+      "rows": [
+        [
+          1,
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "slicers": [
+        170,
+        120
+      ]
+    }
+  ]
+}

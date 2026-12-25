@@ -1,0 +1,30 @@
+/// Dimension: one row per store (10). The source holds the store's number only: no names, regions or sizes.
+table Store
+	lineageTag: 037a0585-1c07-581a-872e-8d55469aff7f
+
+	/// Key of the store: the store's number in the source.
+	column 'Store Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 983a9242-0334-514d-a52a-2ff0c346f5be
+		summarizeBy: none
+		sourceColumn: store_key
+
+	/// The store's number in the client's files (1 to 10).
+	column 'Store Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: c17e26f8-3657-5ee2-891a-f43889dd2904
+		summarizeBy: none
+		sourceColumn: store_number
+
+	partition Store = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("127.0.0.1:5447", "stock", [Query = "SELECT store_key, store_number FROM dim_store"]),
+				    ChangedTypes = Table.TransformColumnTypes(Source, {{"store_key", Int64.Type}, {"store_number", Int64.Type}})
+				in
+				    ChangedTypes

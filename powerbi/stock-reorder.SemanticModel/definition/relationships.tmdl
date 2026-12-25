@@ -1,0 +1,27 @@
+relationship 2447926d-32d1-5f9e-9d04-bcad7fdc8fba
+	fromColumn: Sales.Date
+	toColumn: Date.Date
+
+relationship 081578b0-5c2b-5018-af7b-bce6f7b4ea16
+	fromColumn: Sales.'Store Key'
+	toColumn: Store.'Store Key'
+
+relationship 57b2118e-6e72-56cb-bba0-d32a1476016c
+	fromColumn: Sales.'Item Key'
+	toColumn: Item.'Item Key'
+
+relationship 21c882bc-d446-5fb8-a9da-1e3e5b9f128e
+	fromColumn: 'Stock Snapshot'.Date
+	toColumn: Date.Date
+
+relationship 88bc6e2b-b17b-578a-aee6-9fb1de99c89c
+	fromColumn: 'Stock Snapshot'.'Store Key'
+	toColumn: Store.'Store Key'
+
+relationship f40302c4-9f64-5e8a-89ca-b3b9f38a3808
+	fromColumn: 'Stock Snapshot'.'Item Key'
+	toColumn: Item.'Item Key'
+
+relationship fb707e91-930c-5cff-9452-6ab677a75a2d
+	fromColumn: 'Stock Snapshot'.'Status Key'
+	toColumn: Status.'Status Key'

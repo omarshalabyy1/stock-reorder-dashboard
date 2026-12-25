@@ -1,89 +1,51 @@
 # 4. Pages and visuals
 
-Canvas: 16:9, 1280 × 720 (the default). Set each visual's position and size in **Format > General >
-Properties**: `x, y, w, h` in pixels from the top-left corner. Apply the theme (`05-theme.json`)
-first, so colours and fonts are already right.
+Three pages, as in the project's plan, canvas 1280 × 720. The look (dark sidebar, page grey, white rounded cards, icon tiles)
+is **drawn into each page's background image** (`backgrounds/*.svg`, rendered to
+`stock-reorder.Report/StaticResources/RegisteredResources/bg_*.png`); every chart, card and table is a real Power BI visual
+placed on a card. The exact rectangles are in `layout.json`, the design choices in `03-design-brief.md`. Colours come from
+`05-theme.json` (blue `#2563EB`, navy `#0E1630`, danger `#C2410C`: danger means "too late", "empty" or "slow" only). Numbers on
+cards show in full (no K or M).
 
-Rename the three pages (double-click the tab) to **Reorder list**, **Stock vs reorder point** and
-**Slow stock**.
+Every page title is a question the owner asks, in plain words. The sidebar buttons switch pages.
 
-**Colours** are slots of the shared theme, never typed hex codes. Data colours 1 to 6 are the top row
-of every colour picker: 1 blue, 2 navy, 3 light blue, 4 slate, 5 deep blue, 6 pale blue. **Danger**
-is the theme's "bad" colour; it is not in the picker, so choose **Custom color** and type `C2410C`.
+| # | Page (button) | Title | Saved view |
+|---|---|---|---|
+| 1 | Reorder list | What do I reorder this week? | Day 16 Jul 2017 (the list has 111 shelves), all stores |
+| 2 | One shelf | Why did this shelf run out? | Store 1, Item 15, 1 Jun to 31 Aug 2017 |
+| 3 | Slow stock | Where is my cash tied up? | Day 31 Dec 2017 (36.9% slow), all stores |
 
-**Number formats** come from each measure's format string (`03-measures.dax`) and the column formats
-(`02-model.md`); no visual sets its own. On every card set **Format > Visual > Callout value >
-Display units: None**, so the card shows the full number (7,707,022, not 7.71M) as in
-`06-checks.md`. Chart axes keep Auto display units.
+The saved days were picked from the data: on the last day (31 Dec 2017) the reorder list is empty, so page 1 opens on a day with
+a real list; page 3 opens on the last day.
 
-**Titles:** every visual except text boxes and slicers shows its title (**Format > General > Title**,
-text as given below). Slicer headers show the slicer's name. Visuals are listed in build order; the
-`#` is used in `07-interactions.md` and `08-build-checklist.md`.
+## 1 Reorder list (the hero)
 
-## Page 1: Reorder list
+| Visual | Fields | Notes |
+|---|---|---|
+| Slicers Day (single, dropdown), Store (dropdown) | `Date[Date]`, `Store[Store Number]` | header |
+| 5 KPI cards (the pain) | Items to Reorder ("Shelves to reorder"), Units to Order, Out of Stock Items ("Empty shelves", red), Flagged in Time Text ("1,643 of 4,052", all days), Slow Stock Share Latest ("Slow stock, latest day", red) | the first three follow the Day slicer; the last two ignore it |
+| Table "Shelves to order, most urgent first" | `Store[Store Number]`, `Item[Item Number]`, `Stock Snapshot` On Hand, On Order, Days of Cover (red below 4), Reorder Point Qty, Order Qty (data bars) | visual filter `Order Qty > 0`, sorted by Days of Cover ascending, no totals; three quarters of the page |
+| Bars "Shelves by status" | `Status[Status]`; Store Items | Out of stock red, Reorder blue, OK grey, Overstock navy, Dead slate |
 
-What to order this morning, and how the 500 shelves stand on the day picked.
+## 2 One shelf
 
-| # | Visual | x, y, w, h | Fields | Settings |
-|---|---|---|---|---|
-| 1 | Text box | 24, 16, 860, 52 | "Reorder list: what to order this morning" | Segoe UI Semibold 20, colour theme colour 2 |
-| 2 | Slicer "Day" | 900, 12, 356, 60 | Field: `Date[Date]` | Slicer settings > Options > Style: **Dropdown**. Selection: **Single select** on. Header text "Day". Pick **31 Dec 2017**. Search on (… > Search) to type a day |
-| 3 | Slicer "Store" | 24, 84, 1232, 52 | Field: `Store[store]` | Style: **Tile**. Selection: multi-select with Ctrl, "Select all" option on. Header text "Store". Nothing picked |
-| 4 | Card | 24, 148, 240, 96 | `[Items to Reorder]` | Title "Shelves to reorder". Callout colour theme colour 1 |
-| 5 | Card | 272, 148, 240, 96 | `[Units to Order]` | Title "Units to order" |
-| 6 | Card | 520, 148, 240, 96 | `[Out of Stock Items]` | Title "Empty shelves". Callout colour danger |
-| 7 | Card | 768, 148, 240, 96 | `[Stock Value]` | Title "Stock value at cost" |
-| 8 | Card | 1016, 148, 240, 96 | `[Slow Stock Share]` | Title "Stock value in slow stock" |
-| 9 | Table | 24, 260, 820, 444 | Columns in this order: `Store[store]`, `Item[item]`, `StockRule[on_hand]`, `StockRule[on_order]`, `StockRule[days_of_cover]`, `StockRule[reorder_point]`, `StockRule[order_qty]` | Title "To reorder, most urgent first". Rename the columns on the visual (double-click in the Columns well): Store, Item, On hand, On order, Days left, Reorder point, Order. Visual-level filter `order_qty` is greater than 0 (`07-interactions.md`). Sort by Days left, ascending. Totals off. Cell elements: **Days left** font colour by rules, value < 4 → danger; **Order** data bars, positive bar theme colour 1. Column headers in bold |
-| 10 | Clustered bar chart | 860, 260, 396, 444 | Y-axis: `Status[status]`; X-axis: `[Store Items]` | Title "Shelves by status". Sort axis by `status`, ascending (Out of stock at the top). Data labels on. Bars > Colors, Show all: Out of stock danger, Reorder theme colour 1, OK theme colour 6, Overstock theme colour 2, Dead theme colour 4. X-axis title off |
+| Visual | Fields | Notes |
+|---|---|---|
+| Slicers Store, Item (dropdowns), Days (between) | `Store[Store Number]`, `Item[Item Number]`, `Date[Date]` | header |
+| 4 KPI cards | Empty Shelf Days ("Days the shelf closed empty", red), Units Sold, Stock-outs, Stock-outs Flagged in Time | over the days in view |
+| Line "Did the stock cross the reorder point before the shelf ran out?" | `Date[Date]` (continuous); Stock On Hand (navy, solid), Reorder Point (blue, dashed), Safety Stock (slate, dotted), Stock When Flagged (red dots) | tooltip adds Units Sold |
+| Columns "Which months did the shelf sit empty?" | `Date[Month]`; Empty Shelf Days | clicking a month zooms the cards and the line to it |
 
-On 31 Dec 2017 the table (#9) is empty: no shelf is at its reorder point that Sunday. Pick 16 Jul
-2017 to see a full list (111 shelves).
+The red dots sit on the days the shelf was on the reorder list; the shelf empties on Thursdays, the day before the Friday delivery.
 
-## Page 2: Stock vs reorder point
+## 3 Slow stock
 
-One shelf, day by day: the mental model in the main README, drawn from the data.
+| Visual | Fields | Notes |
+|---|---|---|
+| Slicers Day (single, dropdown), Store | `Date[Date]`, `Store[Store Number]` | header |
+| 3 KPI cards | Stock Value ("Stock value at cost"), Slow Stock Value ("Cash in slow items", red), Slow Stock Share ("Share in slow items", red) | on the day picked |
+| Bars "Stock value by speed: fast, slow, dead" | `Status[Speed]`; Stock Value | Empty filtered out; Fast blue, Slow red, Dead slate |
+| Columns "Which items hold the most slow stock?" | `Item[Item Number]`; Slow Stock Value | Top N 15 by Slow Stock Value |
+| Smooth line "How much of my stock is slow at each month end?" | `Date[Month]`; Slow Stock Share | the Day slicer does not filter it |
 
-| # | Visual | x, y, w, h | Fields | Settings |
-|---|---|---|---|---|
-| 1 | Text box | 24, 16, 560, 52 | "Stock vs reorder point: one shelf, day by day" | Segoe UI Semibold 20, colour theme colour 2 |
-| 2 | Slicer "Store" | 600, 12, 150, 60 | Field: `Store[store]` | Style: **Dropdown**. Single select on. Header text "Store". Pick **1** |
-| 3 | Slicer "Item" | 766, 12, 150, 60 | Field: `Item[item]` | Style: **Dropdown**. Single select on. Header text "Item". Pick **15** |
-| 4 | Slicer "Days" | 932, 12, 324, 60 | Field: `Date[Date]` | Style: **Between**. Header text "Days". Set **1 Jun 2017** to **31 Aug 2017** |
-| 5 | Card | 24, 84, 612, 96 | `[Empty Shelf Days]` | Title "Days the shelf closed empty". Callout colour danger |
-| 6 | Card | 644, 84, 612, 96 | `[Units Sold]` | Title "Units sold" |
-| 7 | Line chart | 24, 196, 1232, 320 | X-axis: `Date[Date]`; Y-axis: `[Stock On Hand]`, `[Reorder Point]`, `[Safety Stock]`, `[Stock When Flagged]`; Tooltips: `[Units Sold]` | Title "Stock at closing, reorder point and safety stock". X-axis type: **Continuous**. Legend on, position Top. Lines, per series: Stock On Hand theme colour 2, width 3; Reorder Point theme colour 1, width 2, line style Dashed; Safety Stock theme colour 4, width 2, line style Dotted; Stock When Flagged width 0 (no line; if the box refuses 0, set its Transparency to 100%), Markers on, shape circle, size 6, colour danger. Data labels off |
-| 8 | Clustered column chart | 24, 532, 1232, 172 | X-axis: `Date[Month]`; Y-axis: `[Empty Shelf Days]` | Title "Empty shelf days per month". X-axis type: **Categorical**. Sort axis by `Month`, ascending. Columns colour danger. Data labels on. Y-axis title off |
-
-The line chart's flags (danger dots) sit on the weekends; the shelf empties on Thursdays, the day
-before the Friday delivery.
-
-## Page 3: Slow stock
-
-Where cash sits on the shelves, on the day picked and at every month end.
-
-| # | Visual | x, y, w, h | Fields | Settings |
-|---|---|---|---|---|
-| 1 | Text box | 24, 16, 860, 52 | "Slow stock: cash sitting on the shelves" | Segoe UI Semibold 20, colour theme colour 2 |
-| 2 | Slicer "Day" | 900, 12, 356, 60 | Field: `Date[Date]` | Not built by hand: the synced copy of page 1 #2, placed here by Sync slicers (below) |
-| 3 | Slicer "Store" | 24, 84, 1232, 52 | Field: `Store[store]` | Not built by hand: the synced copy of page 1 #3 |
-| 4 | Card | 24, 148, 405, 96 | `[Stock Value]` | Title "Stock value at cost" |
-| 5 | Card | 437, 148, 405, 96 | `[Slow Stock Value]` | Title "Slow stock value". Callout colour danger |
-| 6 | Card | 851, 148, 405, 96 | `[Slow Stock Share]` | Title "Share in slow stock". Callout colour danger |
-| 7 | Clustered bar chart | 24, 260, 400, 220 | Y-axis: `Status[status]`; X-axis: `[Stock Value]` | Title "Stock value by status". Sort axis by `status`, ascending. Data labels on. Same status colours as page 1 #10. X-axis title off |
-| 8 | Clustered bar chart | 440, 260, 816, 220 | Y-axis: `Item[item]`; X-axis: `[Slow Stock Value]` | Title "Slow stock value by item, top 15". Visual-level filter: `Item[item]` Top N, Show items Top 15, By value `[Slow Stock Value]` (`07-interactions.md`). Sort by Slow Stock Value, descending. Bars theme colour 2. Data labels on. X-axis title off |
-| 9 | Line chart | 24, 496, 1232, 208 | X-axis: `Date[Month]`; Y-axis: `[Slow Stock Share]` | Title "Slow stock share at each month end". X-axis type: **Categorical**. Sort axis by `Month`, ascending. Line theme colour 1, width 2, Markers on. Data labels off. Not filtered by the Day slicer (`07-interactions.md`) |
-
-## Sync the slicers
-
-**View > Sync slicers**:
-
-Do this after page 1 is built and before building page 3:
-
-- Select the Day slicer (page 1 #2): tick **Sync** and **Visible** for Reorder list and Slow stock;
-  leave Stock vs reorder point unticked. A copy appears on Slow stock at the same place: that is
-  page 3 #2.
-- Select the Store slicer (page 1 #3): the same, Reorder list and Slow stock. Its copy is page 3 #3.
-
-Page 2's slicers (Store, Item, Days) are its own and are not synced: page 2 shows one shelf over a
-range of days, while pages 1 and 3 show every shelf on one day.
+Every visual has alt text, a name that says what it is (`v08TableReorderList`) and a unique tab order.

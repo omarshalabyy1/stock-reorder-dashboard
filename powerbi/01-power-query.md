@@ -7,118 +7,61 @@ The report reads the local warehouse: PostgreSQL on port 5447, database `stock`,
 Why `127.0.0.1` and not `localhost`: Docker binds the warehouse to `127.0.0.1` only, and on
 Windows `localhost` can resolve to the IPv6 address first, where nothing listens.
 
-Open Power BI Desktop, then **Home > Transform data** to open the Power Query editor. For each query
-below: **Home > New source > Blank query**, rename it (right-click > Rename) to the name in the
-heading, open **Home > Advanced editor**, delete what is there and paste the code.
+Five queries load, one per table. Each one selects from the **views of `sql/04_model.sql`** (`rules` step of the daily run), so a
+table's columns are written once, in SQL, and the keys are already whole numbers. The queries are already in the model
+(`stock-reorder.SemanticModel/definition/tables/`). To read or change one: **Home > Transform data**, then **Advanced editor**.
+The sixth table, `Date`, is a DAX table (`02-model.md`).
 
-| Query | Source | Columns | Renames | Load |
-|---|---|---|---|---|
-| `StockRule` | the `stock_rule` view in the warehouse | 14 | none | yes |
-| `Item` | the `item` table in the warehouse | 2 | none | yes |
+| Query (table) | Warehouse view | Columns | Rows |
+|---|---|---|---|
+| `Sales` | `fact_sales` | date, store_key, item_key, units_sold | 913,000 |
+| `Stock Snapshot` | `fact_stock` | date, store_key, item_key, status_key, on_hand, on_order, safety_stock, reorder_point, days_of_cover, order_qty, stockout_start, flagged_in_time | 913,000 |
+| `Item` | `dim_item` | item_key, item_number, unit_cost, lead_days | 50 |
+| `Store` | `dim_store` | store_key, store_number | 10 |
+| `Status` | `dim_status` joined to `dim_speed` | status_key, status, speed_key, speed | 5 |
 
-Why a SQL query in each source: `stock_rule` is a materialized view, and Power BI's PostgreSQL
-navigator lists tables and plain views only. The query names every column, so the column order and
-set never change when the warehouse does.
+Why a SQL query in each source (`[Query = "SELECT ... FROM fact_sales"]`): the query names every column, so the column order and
+set never change when the warehouse does, and `fact_stock` reads the materialized view `stock_rule`, which Power BI's PostgreSQL
+navigator does not list. Each table's last step sets the column types. The model renames the columns to business names (`On Hand`,
+`Order Qty`, ...) and keeps `sourceColumn` on the warehouse name, so nothing breaks.
 
-Why no renames: the names match `sql/03_rules.sql` and the SQL in `06-checks.md`, so a number on a
-card can be checked against the warehouse word for word. Visuals show friendly names, set on the
-visual (`04-pages.md`).
-
-Why no query is disabled from load: both are used by the model; there are no helper queries.
-
-The three small tables (`Date`, `Store`, `Status`) are DAX tables made in the model
-(`02-model.md`), not Power Query.
+The warehouse names keep the rules' words (`on_hand`, `order_qty`, ...), so a number can be checked against `sql/03_rules.sql`
+word for word.
 
 ## The first connection
 
 Power BI asks three things the first time a query runs:
 
 1. **Credentials:** choose **Database**, user name = `warehouse.user` in `config/client.yaml` (`stock` in the
-   demo), password = `DB_PASSWORD` in `.env`, level `127.0.0.1:5447;stock`, **Connect**.
+   default setup), password = `DB_PASSWORD` in `.env`, level `127.0.0.1:5447;stock`, **Connect**.
 2. **Encryption:** the local warehouse has no SSL certificate. If Power BI says it could not connect
    with an encrypted connection, choose **OK** to connect without encryption.
-3. **Native database query:** "Permission is required to run this native database query" > **Run**.
+3. **Native database query:** "Permission is required to run this native database query" > **Run**, once per query.
 
-## StockRule (loads)
+## The two facts
 
-The fact table: one row per day, store and item, with that day's closing stock judged by the rules.
-913,000 rows.
+`Sales` is the sales file as it is. `Stock Snapshot` is one row per day, store and item: the stock at closing and the verdict of
+`sql/03_rules.sql` (status, reorder point, safety stock, days of cover, order quantity), plus two stock-out flags computed in
+`fact_stock`: a **stock-out** is the first empty closing after a day with stock (`stockout_start` = 1); it is **flagged in time**
+when the shelf was on the reorder list 5 to 7 days before (`flagged_in_time` = 1), early enough to order and receive the stock.
+The same logic is in `06-checks.md`.
 
-```m
-let
-    Source = PostgreSQL.Database(
-        "127.0.0.1:5447",
-        "stock",
-        [Query = "SELECT date, store, item, units_sold, units_received, on_hand, on_order,
-                         stock_value, daily_demand, safety_stock, reorder_point, days_of_cover,
-                         status, order_qty
-                  FROM stock_rule"]
-    ),
-    ChangedTypes = Table.TransformColumnTypes(
-        Source,
-        {
-            {"date", type date}, {"store", Int64.Type}, {"item", Int64.Type},
-            {"units_sold", Int64.Type}, {"units_received", Int64.Type},
-            {"on_hand", Int64.Type}, {"on_order", Int64.Type},
-            {"stock_value", Currency.Type},
-            {"daily_demand", type number}, {"safety_stock", type number},
-            {"reorder_point", type number}, {"days_of_cover", type number},
-            {"status", type text}, {"order_qty", Int64.Type}
-        }
-    )
-in
-    ChangedTypes
-```
-
-Applied steps: **Source** (the SQL query) > **ChangedTypes**.
-
-| Column | Type in Power BI | Meaning |
+| Column (warehouse name > model name) | Type in Power BI | Meaning |
 |---|---|---|
-| `date` | Date | the day; stock is counted at closing |
-| `store` | Whole number | store 1 to 10 |
-| `item` | Whole number | item 1 to 50 |
-| `units_sold` | Whole number | units sold that day |
-| `units_received` | Whole number | units delivered that morning |
-| `on_hand` | Whole number | units on the shelf at closing |
-| `on_order` | Whole number | units ordered and not yet delivered |
-| `stock_value` | Fixed decimal number | `on_hand` × the item's unit cost |
-| `daily_demand` | Decimal number | average daily sales of the last 28 days |
-| `safety_stock` | Decimal number | 1.65 × the daily swing × 2 |
-| `reorder_point` | Decimal number | daily demand × 4 + safety stock |
-| `days_of_cover` | Decimal number | `on_hand` ÷ daily demand; blank when nothing sells |
-| `status` | Text | Out of stock, Dead, Reorder, Overstock or OK |
-| `order_qty` | Whole number | units to order; 0 when the shelf is not on the reorder list |
+| `date` > Date | Date | the day; stock is counted at closing |
+| `store_key`, `item_key` > Store Key, Item Key | Whole number | store 1 to 10, item 1 to 50 |
+| `units_sold` > Units Sold (`Sales`) | Whole number | units sold that day |
+| `on_hand` > On Hand, `on_order` > On Order | Whole number | units on the shelf at closing / ordered, not delivered yet |
+| `status_key` > Status Key | Whole number | 1 Out of stock, 2 Reorder, 3 OK, 4 Overstock, 5 Dead |
+| `safety_stock` > Safety Stock Qty, `reorder_point` > Reorder Point Qty | Decimal number | the buffer and the order trigger |
+| `days_of_cover` > Days of Cover | Decimal number | `on_hand` / daily demand; blank when nothing sells |
+| `order_qty` > Order Qty | Whole number | units to order; 0 when the shelf is not on the reorder list |
+| `stockout_start` > Stockout Start, `flagged_in_time` > Flagged in Time Flag | Whole number | 0 or 1, see above |
 
-`Currency.Type` is Power BI's fixed decimal number, so stock values add up exactly to the cent.
-
-## Item (loads)
-
-One row per item with its unit cost. 50 rows.
-
-```m
-let
-    Source = PostgreSQL.Database(
-        "127.0.0.1:5447",
-        "stock",
-        [Query = "SELECT item, unit_cost FROM item"]
-    ),
-    ChangedTypes = Table.TransformColumnTypes(
-        Source,
-        {{"item", Int64.Type}, {"unit_cost", Currency.Type}}
-    )
-in
-    ChangedTypes
-```
-
-Applied steps: **Source** > **ChangedTypes**.
-
-| Column | Type in Power BI | Meaning |
-|---|---|---|
-| `item` | Whole number | item 1 to 50 |
-| `unit_cost` | Fixed decimal number | cost of one unit (generated, see the main README's Data section) |
-
-Then **Home > Close & apply**. StockRule takes about half a minute to load.
+Not loaded, because nothing in the report uses them or they can be computed: daily demand (`stock_rule.daily_demand`), units
+received, and the stock value, which the `Stock Value` measure works out as `On Hand` x `Item[Unit Cost]`. `Unit Cost` is a
+`Currency.Type` (fixed decimal), so the value adds up exactly to the cent.
 
 ## After a new day of data
 
-Run the DAG again (or `python pipeline.py`), then **Home > Refresh** in Power BI.
+Run the DAG again (or `python pipeline.py`), then **Home > Refresh** in Power BI. The `rules` step rebuilds the views.

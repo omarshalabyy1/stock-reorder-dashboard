@@ -100,7 +100,7 @@ morning's list is empty. The email here is a summer Sunday's, 16 July 2017:
 
 Three pages: the **reorder list** for a picked day, **stock vs reorder point** for one shelf (the
 mental model above, drawn from the data), and **slow stock**. The [`powerbi/`](powerbi/) folder
-builds it from nothing, by copy and paste: both queries, the model, 14 measures, 27 visuals with
+builds it from nothing, by copy and paste: the five queries, the model (two facts, `Sales` and `Stock Snapshot`, and four dimensions), 18 measures, 27 visuals with
 their fields and positions, every interaction, the shared theme, the numbers each card must show,
 and a 33-step build checklist.
 
@@ -134,9 +134,11 @@ stops the run if a stock row has no sales row or a day is missing.
 | `data/demo/make_data.py` | makes the demo's input files |
 | `sql/01_tables.sql` | the warehouse tables, with keys and checks |
 | `sql/02_forecast.sql`, `sql/03_rules.sql` | the forecast and the rules |
+| `sql/04_model.sql` | the six views Power BI reads: two facts, `Item`, `Store`, and `Status` with its speed (two views, one table) |
 | `pipeline.py` | the four steps: load, forecast, rules, alert |
 | `dags/stock_reorder.py` | the Airflow DAG, one task per step |
 | `analysis/analysis.ipynb` | every number, and the charts |
+| `analysis/baseline.py` | replays the rules and the model views on the input files and checks the headline numbers did not change (`powerbi/baseline.json`) |
 | `powerbi/` | the Power BI build guide |
 
 ## 🏗️ For engineers
@@ -149,9 +151,9 @@ The same steps by tool: Python loads the CSV files into PostgreSQL, Airflow runs
 
 ![Architecture: CSV files, Python load, PostgreSQL tables and views, email, Power BI and notebook, run by Airflow](docs/architecture.drawio.svg)
 
-The star schema of the Power BI model:
+The Power BI model: two fact tables, `Sales` (units sold per day, store and item) and `Stock Snapshot` (the stock at closing with the rule's verdict), sharing `Date`, `Store` and `Item`; `Status` carries each verdict's speed. The grain of every table and every relationship are in [`powerbi/02-model.md`](powerbi/02-model.md):
 
-![Star schema: StockRule fact joined to Date, Store, Item and Status](docs/star-schema.drawio.svg)
+![Semantic model: Sales and Stock Snapshot facts, Date, Store, Item and Status dimensions, 7 relationships](docs/star-schema.drawio.svg)
 
 The three diagrams open and edit in [draw.io](https://app.diagrams.net).
 

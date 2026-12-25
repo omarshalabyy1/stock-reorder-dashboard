@@ -33,6 +33,21 @@
           "name": "StockReorderTheme.json",
           "path": "StockReorderTheme.json",
           "type": "CustomTheme"
+        },
+        {
+          "name": "bg_pg01ReorderList.png",
+          "path": "bg_pg01ReorderList.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_pg02StockVsReorderPoint.png",
+          "path": "bg_pg02StockVsReorderPoint.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_pg03SlowStock.png",
+          "path": "bg_pg03SlowStock.png",
+          "type": "Image"
         }
       ]
     }

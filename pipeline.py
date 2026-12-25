@@ -86,6 +86,7 @@ def forecast():
 
 def rules():
     run_sql("03_rules.sql")
+    run_sql("04_model.sql")  # the views Power BI reads
 
 
 def alert(day=None):
