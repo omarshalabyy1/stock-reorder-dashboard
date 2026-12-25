@@ -49,8 +49,11 @@ These are the figures (before = after):
 
 The headline figures were also re-derived with a separate pandas script, without the repo's SQL (rolling 28-day mean and swing, the rule, the stock-out flags): units sold, empty shelf days, stock-outs, flagged in time, shelves and units to reorder on 16 Jul 2017, stock value on both days and slow stock value on 31 Dec 2017 all equal `baseline.json`.
 
-Not covered: the DAX measures and the visuals were not run (Power BI Desktop was not opened), and `sql/04_model.sql` was run in
-DuckDB, not PostgreSQL (Docker stayed quit). The checks below are what Desktop and PostgreSQL still have to confirm.
+Checked on 2026-12-25 with the real files: `pipeline.py` (load, forecast, rules) ran in PostgreSQL 17 and gave the same figures: 913,000
+shelf-days, 47,514,528 units sold, 4,052 stock-outs, 1,643 flagged in time, 111 shelves and 98,020 units to order on 16 Jul 2017, and the
+stock value of both days to the cent. The report was then refreshed in Power BI Desktop on a CSV export of the same views: no table or
+measure error, and the cards of the three pages show the numbers above. Not covered: the database sign-in in Desktop, and the checks
+below that need another slicer choice.
 
 ## The warehouse, before Power BI
 
